@@ -157,7 +157,7 @@
 <script type="module">
 /* ==================== SETTINGS ==================== */
 const CONFIG = {
-  appId: "",                                        // <-- paste your OAuth client ID here
+  appId: "FPYzf5wKZkfs9pEn",                                        // <-- paste your OAuth client ID here
   portalUrl: "https://www.arcgis.com",
   webMapId: "e3e9057648e44445909068c3049d2fee",
   parcelLayerId: "1a2c82a87eb-layer-78",
