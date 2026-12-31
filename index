@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask Calvert</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M4 6H40V32H22L12 41V32H4Z' fill='%23F2B134'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap">
+<script type="module" src="https://js.arcgis.com/5.2/"></script>
+<style>
+  :root {
+    --navy: #004676; --blue: #005E9C; --ink: #0B3452; --sub: #4B6678; --pale: #E9F3F7; --line: #D5E2E9; --gold: #F2B134;
+    --calcite-color-brand: #005E9C; --calcite-color-brand-hover: #004676; --calcite-color-brand-press: #00385F;
+    --calcite-font-family: Montserrat, Verdana, sans-serif; --calcite-sans-family: Montserrat, Verdana, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; flex-direction: column; font: 500 15px/1.45 Montserrat, Verdana, sans-serif; color: var(--ink); background: #fff; }
+  h1, h2, h3, p { margin: 0; }
+  button, input { font: inherit; color: inherit; }
+  arcgis-assistant { --calcite-color-text-1: #0B3452; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 24px; background: var(--navy); color: #fff; }
+  header h1 { font-size: 24px; font-weight: 800; letter-spacing: -.3px; }
+  header p { font-size: 14px; color: #CFE3EE; }
+  header .right { margin-left: auto; display: flex; gap: 8px; }
+  header button { min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid #7FA9C2; background: transparent; color: #fff; font-weight: 600; font-size: 14px; }
+  header button:hover { background: rgba(255,255,255,.12); }
+
+  main { flex: 1; min-height: 0; display: flex; }
+  #chat { width: 400px; flex: none; display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
+  #chat arcgis-assistant { flex: 1; min-height: 0; }
+  #gate { padding: 28px 24px; display: flex; flex-direction: column; gap: 18px; overflow: auto; }
+  #gate h2 { font-size: 22px; font-weight: 800; line-height: 1.2; }
+  #gate ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  #gate li { padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px; font-size: 14px; font-weight: 600; }
+  #map-wrap { flex: 1; min-width: 0; position: relative; background: #BFE0EA; }
+  arcgis-map { width: 100%; height: 100%; }
+
+  .btn { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--blue); background: #fff; color: var(--blue); font-weight: 700; font-size: 14px; }
+  .btn:hover { background: var(--pale); }
+  .btn.solid { background: var(--blue); color: #fff; }
+  .btn.solid:hover { background: var(--navy); }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  .x { width: 44px; height: 44px; flex: none; border: 0; border-radius: 22px; background: var(--pale); color: var(--ink); font-size: 18px; line-height: 1; }
+  .panel { position: absolute; top: 20px; right: 20px; width: 316px; max-width: calc(100% - 40px); max-height: calc(100% - 60px); padding: 18px; border-radius: 20px; background: #fff; box-shadow: 0 14px 36px rgba(11,52,82,.24); display: flex; flex-direction: column; gap: 12px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .panel h2 { font-size: 21px; font-weight: 800; line-height: 1.2; }
+  .note { font-size: 13px; color: var(--sub); }
+  .stack { display: flex; flex-direction: column; gap: 8px; }
+  .scroll { overflow: auto; min-height: 0; }
+
+  #list { list-style: none; margin: 0; padding: 0; }
+  #list li { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); padding: 4px 0; }
+  #list input { width: 20px; height: 20px; accent-color: var(--blue); flex: none; margin: 0 2px; }
+  #list button { flex: 1; min-height: 48px; border: 0; background: none; text-align: left; padding: 4px 6px; border-radius: 8px; font-size: 13px; color: var(--sub); }
+  #list button:hover { background: var(--pale); }
+  #list strong { display: block; font-size: 15px; color: var(--ink); }
+
+  .banner { background: var(--navy); color: #fff; margin: -18px -18px 0; padding: 14px 18px; border-radius: 20px 20px 0 0; }
+  .banner .note { color: #CFE3EE; }
+  .tiles { display: flex; gap: 8px; }
+  .tile { flex: 1; min-width: 0; text-align: center; padding: 9px 4px; border: 1px solid var(--line); border-radius: 10px; font-size: 12px; color: var(--sub); }
+  .tile strong { display: block; font-size: 15px; color: var(--navy); }
+  .badges { display: flex; gap: 8px; }
+  .badge { flex: 1; padding: 6px 8px; text-align: center; border: 1px solid var(--blue); border-radius: 16px; font-size: 13px; }
+  .badge.yes { background: var(--blue); color: #fff; }
+  details { background: var(--pale); border-radius: 10px; padding: 0 12px; margin-bottom: 8px; }
+  summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 14px; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font-size: 20px; font-weight: 500; } details[open] summary::after { content: "\2212"; }
+  dl { margin: 0; padding-bottom: 8px; } dl div { display: flex; justify-content: space-between; gap: 14px; padding: 7px 0; border-top: 1px solid #C9DBE4; font-size: 13px; }
+  dt { color: var(--sub); } dd { margin: 0; font-weight: 700; text-align: right; }
+  .ask { display: flex; gap: 6px; } .ask input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid #7C98A8; border-radius: 12px; }
+  .quick { display: flex; flex-wrap: wrap; gap: 6px; } .quick button { min-height: 36px; padding: 0 12px; border: 1px solid #BCD0DB; border-radius: 18px; background: #fff; font-size: 13px; font-weight: 600; } .quick button:hover { background: var(--pale); }
+
+  #tools { position: absolute; left: 64px; top: 15px; } #tools .btn { box-shadow: 0 2px 8px rgba(11,52,82,.2); }
+  #legend { position: absolute; left: 15px; bottom: 34px; max-height: 45%; overflow: auto; padding: 12px 14px; background: #fff; border-radius: 14px; box-shadow: 0 6px 18px rgba(11,52,82,.2); font-size: 12px; }
+  #legend div { display: flex; align-items: center; gap: 8px; padding: 2px 0; } #legend i { width: 14px; height: 14px; border-radius: 3px; border: 1px solid #7C98A8; flex: none; }
+  #busy { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); padding: 10px 18px; border-radius: 22px; background: var(--ink); color: #fff; font-weight: 600; font-size: 14px; }
+
+  dialog { width: min(620px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: 20px; color: var(--ink); box-shadow: 0 24px 60px rgba(0,0,0,.4); overflow: auto; }
+  dialog::backdrop { background: rgba(6,24,42,.7); }
+  .hero { background: var(--navy); color: #fff; padding: 24px 28px; } .hero h2 { font-size: 26px; font-weight: 800; line-height: 1.2; } .hero p { color: #CFE3EE; padding-top: 6px; }
+  .hero-icons { display: flex; gap: 8px; padding-top: 16px; flex-wrap: wrap; } .hero-icons svg { width: 44px; height: 44px; }
+  .cards { padding: 22px 28px; display: flex; flex-direction: column; gap: 12px; }
+  .card { background: #E4EBF0; border-radius: 10px; box-shadow: 0 2px 6px rgba(22,76,122,.22); padding: 13px 16px; } .card h3 { font-size: 16px; font-weight: 700; color: var(--navy); }
+
+  @media (max-width: 860px) {
+    header p { display: none; } header { padding: 8px 14px; }
+    main { flex-direction: column-reverse; }
+    #chat { width: auto; height: 48%; border: 0; border-top: 1px solid var(--line); }
+    .panel { top: auto; bottom: 12px; right: 12px; max-height: 80%; max-width: calc(100% - 24px); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 44 44" width="40" height="40" aria-hidden="true"><path d="M4 6H40V32H22L12 41V32H4Z" fill="#F2B134"/><path d="M9 16Q13 12 17 16T25 16T35 16M9 24Q13 20 17 24T25 24T35 24" fill="none" stroke="#0A2A43" stroke-width="3" stroke-linecap="round"/></svg>
+  <h1>Ask Calvert</h1>
+  <p>Explore the county by asking</p>
+  <div class="right">
+    <button type="button" id="about">About this demo</button>
+    <button type="button" id="signout" hidden>Sign out</button>
+  </div>
+</header>
+
+<main>
+  <section id="chat" aria-label="Chat">
+    <div id="gate">
+      <h2 id="gate-title">Sign in to ask the map</h2>
+      <p id="gate-text">The chat uses Esri's AI, which needs an ArcGIS organization account. You can explore the map without it.</p>
+      <button type="button" class="btn solid" id="signin">Sign in with ArcGIS</button>
+      <h3 class="note">Things you can ask</h3>
+      <ul id="samples"></ul>
+    </div>
+  </section>
+
+  <section id="map-wrap" aria-label="Map">
+    <arcgis-map popup-disabled>
+      <arcgis-zoom slot="top-left"></arcgis-zoom>
+      <arcgis-home slot="top-left"></arcgis-home>
+    </arcgis-map>
+    <div id="tools"><button type="button" class="btn" id="zoning" aria-pressed="false">Show zoning colors</button></div>
+    <div id="legend" hidden></div>
+
+    <aside class="panel" id="results" aria-label="Results" hidden>
+      <div class="top"><h2 id="count"></h2><button type="button" class="x" id="clear-x" aria-label="Clear results">&#10005;</button></div>
+      <ul id="list" class="scroll"></ul>
+      <span class="note" id="shown"></span>
+      <div class="stack">
+        <button type="button" class="btn solid" id="export"></button>
+        <button type="button" class="btn" id="select-all"></button>
+        <button type="button" class="btn" id="clear">Clear results</button>
+      </div>
+    </aside>
+
+    <aside class="panel" id="parcel" aria-label="Selected parcel" hidden></aside>
+    <div id="busy" role="status" hidden></div>
+  </section>
+</main>
+
+<dialog id="splash" aria-labelledby="splash-title">
+  <div class="hero"><h2 id="splash-title">Ask Calvert</h2><p>This is a demonstration, not an official Calvert County application.</p><div class="hero-icons" id="hero-icons" aria-hidden="true"></div></div>
+  <div class="cards">
+    <div class="card"><h3>It uses beta technology</h3><p>Some questions may not work the first time. Try rewording your question or starting a new chat.</p></div>
+    <div class="card"><h3>AI can make mistakes</h3><p>Check important answers against the original data.</p></div>
+    <div class="card"><h3>The data is not authoritative</h3><p>It combines public data from Calvert County and the State of Maryland, simplified for this demo. Do not use it for legal, permitting, property, flood insurance, or voting decisions.</p></div>
+    <form method="dialog"><button class="btn solid" style="width:100%">Start exploring</button></form>
+  </div>
+</dialog>
+
+<script type="module">
+/* ==================== SETTINGS ==================== */
+const CONFIG = {
+  appId: "",                                        // <-- paste your OAuth client ID here
+  portalUrl: "https://www.arcgis.com",
+  webMapId: "e3e9057648e44445909068c3049d2fee",
+  parcelLayerId: "1a2c82a87eb-layer-78",
+  hideLayers: ["Calvert Places", "Maryland Political Boundaries"],   // replaced by the custom look
+  water: "#BFE0EA",
+  land: [-76.71, 38.30, -76.37, 38.78],             // starting view: west, south, east, north
+  drawLimit: 2000,                                  // most results to outline one by one
+  listLimit: 50,                                    // most results to show in the list
+  samples: [
+    "How many parcels are in the Critical Area?",
+    "Give me a breakdown of parcel counts by zoning district, from most to least",
+    "Show me parcels with buildings built before 1900",
+    "How does the average total appraised value of residential parcels in a flood zone compare to residential parcels not in a flood zone?",
+    "What is the polling place for the parcel with property address 3995 BROOMES ISLAND RD?"
+  ]
+};
+// name, longitude, latitude, icon, label side, optional nudge up or down
+const TOWNS = [
+  ["Dunkirk", -76.6598, 38.7216, "dunkirk", "right"], ["North Beach", -76.5353, 38.7070, "northbeach", "right", 12],
+  ["Chesapeake Beach", -76.5360, 38.6883, "chesapeake", "right", -12], ["Huntingtown", -76.6131, 38.6178, "huntingtown", "right"],
+  ["Prince Frederick", -76.5866, 38.5424, "prince", "left"], ["St. Leonard", -76.5071, 38.4740, "stleonard", "right"],
+  ["Broomes Island", -76.5483, 38.4118, "broomes", "left"], ["Lusby", -76.4384, 38.3729, "lusby", "left"],
+  ["Cove Point", -76.3869, 38.3849, "cove", "right"], ["Solomons", -76.4655, 38.3300, "solomons", "left"]
+];
+// small labels that appear as you zoom in
+const PLACES = [["Chaneyville", -76.639, 38.6905], ["Owings", -76.602, 38.7174], ["Sunderland", -76.5995, 38.6691], ["Lower Marlboro", -76.6812, 38.6557], ["Dares Beach", -76.5177, 38.5622], ["Hallowing Point", -76.6629, 38.5102], ["Barstow", -76.6163, 38.5257], ["Adelina", -76.6195, 38.4749], ["Port Republic", -76.5211, 38.4978], ["White Sands", -76.4773, 38.4262], ["Chesapeake Ranch Estates", -76.4048, 38.3547], ["Breezy Point", -76.5139, 38.6193]];
+const ICONS = {"solomons": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 96 96\" width=\"96\" height=\"96\" role=\"img\" aria-label=\"Solomons\" style=\"display:block\"><defs><clipPath id=\"a1\"><circle cx=\"48\" cy=\"48\" r=\"42\"><\/circle><\/clipPath><\/defs><circle cx=\"48\" cy=\"48\" r=\"47\" fill=\"#12395B\"><\/circle><circle cx=\"48\" cy=\"48\" r=\"45\" fill=\"#FFFFFF\"><\/circle><g clip-path=\"url(#a1)\"><rect width=\"96\" height=\"96\" fill=\"#A9DCEA\"><\/rect><circle cx=\"74\" cy=\"26\" r=\"8\" fill=\"#FFE08A\"><\/circle><path d=\"M0 66Q8 62 16 66T32 66T48 66T64 66T80 66T96 66V96H0Z\" fill=\"#2C83AE\"><\/path><path d=\"M0 77Q8 73 16 77T32 77T48 77T64 77T80 77T96 77V96H0Z\" fill=\"#1B6791\"><\/path><path d=\"M33 54L27 76M43 54L41 76M53 54L55 76M63 54L69 76\" fill=\"none\" stroke=\"#12395B\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><\/path><path d=\"M31 62L54 74M65 62L42 74\" fill=\"none\" stroke=\"#12395B\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><\/path><rect x=\"24\" y=\"51\" width=\"48\" height=\"4\" rx=\"1\" fill=\"#12395B\"><\/rect><path d=\"M26 46V51M70 46V51M26 46.5H70\" fill=\"none\" stroke=\"#12395B\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><\/path><rect x=\"31\" y=\"35\" width=\"34\" height=\"16\" rx=\"0\" fill=\"#FFFFFF\"><\/rect><rect x=\"36\" y=\"39\" width=\"6\" height=\"8\" rx=\"0.8\" fill=\"#12395B\"><\/rect><rect x=\"45\" y=\"39\" width=\"6\" height=\"12\" rx=\"0.8\" fill=\"#D2503A\"><\/rect><rect x=\"54\" y=\"39\" width=\"6\" height=\"8\" rx=\"0.8\" fill=\"#12395B\"><\/rect><path d=\"M26 36L39 23H57L70 36Z\" fill=\"#D2503A\" ><\/path><rect x=\"42\" y=\"14.5\" width=\"12\" height=\"9\" rx=\"0\" fill=\"#F6BE3B\"><\/rect><path d=\"M48 14.5V23.5\" fill=\"none\" stroke=\"#12395B\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><\/path><path d=\"M39.5 15L48 7.5L56.5 15Z\" fill=\"#12395B\" ><\/path><\/g><\/svg>", "cove": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 96 96\" width=\"96\" height=\"96\" role=\"img\" aria-label=\"Cove Point\" style=\"display:block\"><defs><clipPath id=\"a2\"><circle cx=\"48\" cy=\"48\" r=\"42\"><\/circle><\/clipPath><\/defs><circle cx=\"48\" cy=\"48\" r=\"47\" fill=\"#12395B\"><\/circle><circle cx=\"48\" cy=\"48\" r=\"45\" fill=\"#FFFFFF\"><\/circle><g clip-path=\"url(#a2)\"><rect width=\"96\" height=\"96\" fill=\"#F9C9A0\"><\/rect><rect width=\"96\" height=\"34\" fill=\"#F4A98C\"><\/rect><path d=\"M0 66H96V96H0Z\" fill=\"#2C83AE\"><\/path><path d=\"M8 72C20 64 76 64 90 72V96H8Z\" fill=\"#6FA56B\"><\/path><path d=\"M46 21L6 12V30Z\" fill=\"#FFE9A8\" ><\/path><path d=\"M50 21L90 12V30Z\" fill=\"#FFE9A8\" ><\/path><rect x=\"57\" y=\"53\" width=\"20\" height=\"15\" rx=\"0\" fill=\"#FFFFFF\"><\/rect><path d=\"M54 54L60 45H74L80 54Z\" fill=\"#D2503A\" ><\/path><rect x=\"63\" y=\"58\" width=\"4\" height=\"5\" rx=\"0\" fill=\"#12395B\"><\/rect><rect x=\"70\" y=\"58\" width=\"4\" height=\"10\" rx=\"0\" fill=\"#12395B\"><\/rect><path d=\"M38 68L43 29H53L58 68Z\" fill=\"#FFFFFF\" ><\/path><path d=\"M50 29H53L58 68H51Z\" fill=\"#CFE0E6\" ><\/path><rect x=\"46.2\" y=\"38\" width=\"3.6\" height=\"5.5\" rx=\"1.6\" fill=\"#12395B\"><\/rect><rect x=\"46.2\" y=\"52\" width=\"3.6\" height=\"5.5\" rx=\"1.6\" fill=\"#12395B\"><\/rect><rect x=\"40.5\" y=\"26\" width=\"15\" height=\"3.6\" rx=\"1\" fill=\"#12395B\"><\/rect><rect x=\"43.5\" y=\"16.5\" width=\"9\" height=\"9.5\" rx=\"0\" fill=\"#F6BE3B\"><\/rect><path d=\"M48 16.5V26\" fill=\"none\" stroke=\"#12395B\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><\/path><path d=\"M41.5 17C42 11 45 8.5 48 8.5S54 11 54.5 17Z\" fill=\"#12395B\" ><\/path><\/g><\/svg>", "chesapeake": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 96 96\" width=\"96\" height=\"96\" role=\"img\" aria-label=\"Chesapeake Beach\" style=\"display:block\"><defs><clipPath id=\"a3\"><circle cx=\"48\" cy=\"48\" r=\"42\"><\/circle><\/clipPath><\/defs><circle cx=\"48\" cy=\"48\" r=\"47\" fill=\"#12395B\"><\/circle><circle cx=\"48\" cy=\"48\" r=\"45\" fill=\"#FFFFFF\"><\/circle><g clip-path=\"url(#a3)\"><rect width=\"96\" height=\"96\" fill=\"#A9DCEA\"><\/rect><path d=\"M0 50H96V70H0Z\" fill=\"#5FB3CE\"><\/path><path d=\"M0 68H96V96H0Z\" fill=\"#F3D9A0\"><\/path><circle cx=\"29\" cy=\"22\" r=\"5\" fill=\"#FFFFFF\"><\/circle><circle cx=\"38\" cy=\"17\" r=\"7\" fill=\"#FFFFFF\"><\/circle><circle cx=\"50\" cy=\"14\" r=\"8.5\" fill=\"#FFFFFF\"><\/circle><rect x=\"24\" y=\"41\" width=\"34\" height=\"16\" rx=\"7\" fill=\"#12395B\"><\/rect><rect x=\"27\" y=\"29\" width=\"7\" height=\"13\" rx=\"1\" fill=\"#12395B\"><\/rect><rect x=\"25\" y=\"27\" width=\"11\" height=\"4\" rx=\"1\" fill=\"#D2503A\"><\/rect><path d=\"M42 41C42 35 50 35 50 41Z\" fill=\"#F6BE3B\" ><\/path><rect x=\"54\" y=\"31\" width=\"19\" height=\"27\" rx=\"1.5\" fill=\"#D2503A\"><\/rect><rect x=\"51\" y=\"28\" width=\"25\" height=\"4.5\" rx=\"2\" fill=\"#12395B\"><\/rect><rect x=\"58\" y=\"37\" width=\"11\" height=\"9\" rx=\"1\" fill=\"#FFFFFF\"><\/rect><rect x=\"36\" y=\"41\" width=\"2.6\" height=\"16\" rx=\"0\" fill=\"#F6BE3B\"><\/rect><rect x=\"47\" y=\"41\" width=\"2.6\" height=\"16\" rx=\"0\" fill=\"#F6BE3B\"><\/rect><path d=\"M24 55L14 66H27V55Z\" fill=\"#F6BE3B\" ><\/path><rect x=\"22\" y=\"56\" width=\"52\" height=\"4\" rx=\"1\" fill=\"#12395B\"><\/rect><circle cx=\"33\" cy=\"60.5\" r=\"6.5\" fill=\"#D2503A\"><\/circle><circle cx=\"33\" cy=\"60.5\" r=\"4.1\" fill=\"#FFFFFF\"><\/circle><circle cx=\"33\" cy=\"60.5\" r=\"1.5\" fill=\"#12395B\"><\/circle><circle cx=\"48\" cy=\"60.5\" r=\"6.5\" fill=\"#D2503A\"><\/circle><circle cx=\"48\" cy=\"60.5\" r=\"4.1\" fill=\"#FFFFFF\"><\/circle><circle cx=\"48\" cy=\"60.5\" r=\"1.5\" fill=\"#12395B\"><\/circle><circle cx=\"65\" cy=\"59.5\" r=\"7.5\" fill=\"#D2503A\"><\/circle><circle cx=\"65\" cy=\"59.5\" r=\"5.1\" fill=\"#FFFFFF\"><\/circle><circle cx=\"65\" cy=\"59.5\" r=\"1.5\" fill=\"#12395B\"><\/circle><path d=\"M8 68.5H88\" fill=\"none\" stroke=\"#12395B\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><\/path><\/g><\/svg>", "northbeach": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 96 96\" width=\"96\" height=\"96\" role=\"img\" aria-label=\"North Beach\" style=\"display:block\"><defs><clipPath id=\"a4\"><circle cx=\"48\" cy=\"48\" r=\"42\"><\/circle><\/clipPath><\/defs><circle cx=\"48\" cy=\"48\" r=\"47\" fill=\"#12395B\"><\/circle><circle cx=\"48\" cy=\"48\" r=\"45\" fill=\"#FFFFFF\"><\/circle><g clip-path=\"url(#a4)\"><rect width=\"96\" height=\"96\" fill=\"#BDE6F0\"><\/rect><path d=\"M0 48H96V96H0Z\" fill=\"#5FB3CE\"><\/path><path d=\"M0 66Q8 62 16 66T32 66T48 66T64 66T80 66T96 66V96H0Z\" fill=\"#2C83AE\"><\/path><path d=\"M0 77Q8 73 16 77T32 77T48 77T64 77T80 77T96 77V96H0Z\" fill=\"#1B6791\"><\/path><path d=\"M10 60H86\" fill=\"none\" stroke=\"#12395B\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><\/path><path d=\"M16 60V80M32 60V80M48 60V80M64 60V80M80 60V80\" fill=\"none\" stroke=\"#12395B\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><\/path><path d=\"M10 52H86M16 52V60M28 52V60M40 52V60M52 52V60M64 52V60M76 52V60\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><\/path><path d=\"M58 58V24\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><\/path><path d=\"M36 33C38 18 50 11 58 11S78 18 80 33C76 29 70 29 66 33C62 29 54 29 50 33C46 29 40 29 36 33Z\" fill=\"#D2503A\" ><\/path><path d=\"M50 33C50 20 54 12 58 11C62 12 66 20 66 33C62 29 54 29 50 33Z\" fill=\"#FFFFFF\" ><\/path><rect x=\"26\" y=\"44\" width=\"12\" height=\"3\" rx=\"1\" fill=\"#F6BE3B\"><\/rect><path d=\"M28 47V58M36 47V58\" fill=\"none\" stroke=\"#F6BE3B\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><\/path><path d=\"M14 24Q18 20 21 24Q24 20 28 24\" fill=\"none\" stroke=\"#12395B\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><\/path><\/g><\/svg>", "broomes": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 96 96\" width=\"96\" height=\"96\" role=\"img\" aria-label=\"Broomes Island\" style=\"display:block\"><defs><clipPath id=\"a5\"><circle cx=\"48\" cy=\"48\" r=\"42\"><\/circle><\/clipPath><\/defs><circle cx=\"48\" cy=\"48\" r=\"47\" fill=\"#12395B\"><\/circle><circle cx=\"48\" cy=\"48\" r=\"45\" fill=\"#FFFFFF\"><\/circle><g clip-path=\"url(#a5)\"><rect width=\"96\" height=\"96\" fill=\"#2C83AE\"><\/rect><path d=\"M0 22Q8 18 16 22T32 22T48 22T64 22T80 22T96 22M0 72Q8 68 16 72T32 72T48 72T64 72T80 72T96 72M0 47Q8 43 16 47T32 47T48 47T64 47T80 47T96 47\" fill=\"none\" stroke=\"#6DB9D3\" stroke-width=\"2\"><\/path><path d=\"M31 77C19 69 14 54 18 41C21 29 30 19 42 15C49 12.5 54 17 60 16C70 15.5 79 24 80 35C80.5 42 76.5 45 77 52C77.5 63 69 70 60 74C55 80 49 84 42 83C37 82.5 34 80 31 77Z\" fill=\"#50697A\" ><\/path><path d=\"M23 60C19 50 20 38 28 28M37 78C44 81 51 78 56 73M75 46C77 40 77 32 71 25\" fill=\"none\" stroke=\"#8FA6B3\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><\/path><path d=\"M34 71C25 64 21 53 24 43C27 33 34 25 43 22C49 20 54 23.5 59 23C66 22.5 72.5 28 73 35.5C73.3 41 70 45 70.5 51C70.5 59 64 64.5 56.5 68C52 72.5 47.5 76 42 75.5C38.5 75 36.5 73.5 34 71Z\" fill=\"#FFFFFF\" ><\/path><path d=\"M36 60C31 53 32 43 39 37C46 31 56 31 61 37C65 42 60 47 59 53C58 60 51 66 44 65.5C40.5 65 38 63 36 60Z\" fill=\"#CFE0E6\" ><\/path><path d=\"M40 56C38 50 40 44 45 41\" fill=\"none\" stroke=\"#8FB0BE\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><\/path><circle cx=\"55\" cy=\"53\" r=\"7.6\" fill=\"#8FA6B3\"><\/circle><circle cx=\"55\" cy=\"53\" r=\"6.2\" fill=\"#FAD9CF\"><\/circle><circle cx=\"53\" cy=\"51\" r=\"1.9\" fill=\"#FFFFFF\"><\/circle><\/g><\/svg>", "lusby": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 96 96\" width=\"96\" height=\"96\" role=\"img\" aria-label=\"Lusby\" style=\"display:block\"><defs><clipPath id=\"a6\"><circle cx=\"48\" cy=\"48\" r=\"42\"><\/circle><\/clipPath><\/defs><circle cx=\"48\" cy=\"48\" r=\"47\" fill=\"#12395B\"><\/circle><circle cx=\"48\" cy=\"48\" r=\"45\" fill=\"#FFFFFF\"><\/circle><g clip-path=\"url(#a6)\"><rect width=\"96\" height=\"96\" fill=\"#A9DCEA\"><\/rect><path d=\"M0 34L20 28L52 33L80 27L96 31V96H0Z\" fill=\"#E9C48C\"><\/path><path d=\"M0 46L30 43L64 47L96 43V96H0Z\" fill=\"#D9A566\"><\/path><path d=\"M0 60L34 57L70 61L96 57V96H0Z\" fill=\"#BE8550\"><\/path><path d=\"M0 80Q8 76 16 80T32 80T48 80T64 80T80 80T96 80V96H0Z\" fill=\"#2C83AE\"><\/path><g transform=\"rotate(180 48 45)\"><path d=\"M48 13C51 34 61 50 74 60C76 62 75.5 65 74 67C68 75 61 72 57 69C53 66 51 65 48 65S43 66 39 69C35 72 28 75 22 67C20.5 65 20 62 22 60C35 50 45 34 48 13Z\" fill=\"#FFFFFF\" ><\/path><path d=\"M22 60C31 55 40 53.5 48 53.5S65 55 74 60C76 62 75.5 65 74 67C68 75 61 72 57 69C53 66 51 65 48 65S43 66 39 69C35 72 28 75 22 67C20.5 65 20 62 22 60Z\" fill=\"#5B4A44\" ><\/path><path d=\"M48 24V46M43 38C42 42 40 45 38 48M53 38C54 42 56 45 58 48\" fill=\"none\" stroke=\"#B9C7CC\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><\/path><\/g><\/g><\/svg>", "prince": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 96 96\" width=\"96\" height=\"96\" role=\"img\" aria-label=\"Prince Frederick\" style=\"display:block\"><defs><clipPath id=\"a7\"><circle cx=\"48\" cy=\"48\" r=\"42\"><\/circle><\/clipPath><\/defs><circle cx=\"48\" cy=\"48\" r=\"47\" fill=\"#12395B\"><\/circle><circle cx=\"48\" cy=\"48\" r=\"45\" fill=\"#FFFFFF\"><\/circle><g clip-path=\"url(#a7)\"><rect width=\"96\" height=\"96\" fill=\"#A9DCEA\"><\/rect><circle cx=\"16\" cy=\"60\" r=\"11\" fill=\"#4F8F5F\"><\/circle><circle cx=\"82\" cy=\"59\" r=\"12\" fill=\"#4F8F5F\"><\/circle><path d=\"M0 70H96V96H0Z\" fill=\"#7DB36F\"><\/path><path d=\"M48 6V14\" fill=\"none\" stroke=\"#12395B\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><\/path><path d=\"M48.5 6H57L55 8.5L57 11H48.5Z\" fill=\"#D2503A\" ><\/path><path d=\"M42 21C42 15 54 15 54 21Z\" fill=\"#F6BE3B\" ><\/path><rect x=\"41.5\" y=\"21\" width=\"13\" height=\"8\" rx=\"0\" fill=\"#FFFFFF\"><\/rect><rect x=\"46.2\" y=\"22.5\" width=\"3.6\" height=\"6.5\" rx=\"1.6\" fill=\"#12395B\"><\/rect><path d=\"M20 43L48 28L76 43Z\" fill=\"#D2503A\" ><\/path><path d=\"M30 41L48 31.5L66 41Z\" fill=\"#FFFFFF\" ><\/path><rect x=\"20\" y=\"43\" width=\"56\" height=\"4\" rx=\"0\" fill=\"#FFFFFF\"><\/rect><rect x=\"23\" y=\"47\" width=\"50\" height=\"20\" rx=\"0\" fill=\"#B8604A\"><\/rect><rect x=\"25\" y=\"47\" width=\"4.4\" height=\"20\" rx=\"0\" fill=\"#FFFFFF\"><\/rect><rect x=\"36\" y=\"47\" width=\"4.4\" height=\"20\" rx=\"0\" fill=\"#FFFFFF\"><\/rect><rect x=\"45.8\" y=\"47\" width=\"4.4\" height=\"20\" rx=\"0\" fill=\"#FFFFFF\"><\/rect><rect x=\"56.2\" y=\"47\" width=\"4.4\" height=\"20\" rx=\"0\" fill=\"#FFFFFF\"><\/rect><rect x=\"66.6\" y=\"47\" width=\"4.4\" height=\"20\" rx=\"0\" fill=\"#FFFFFF\"><\/rect><rect x=\"18\" y=\"67\" width=\"60\" height=\"3.4\" rx=\"0\" fill=\"#FFFFFF\"><\/rect><rect x=\"14\" y=\"70.4\" width=\"68\" height=\"3.6\" rx=\"0\" fill=\"#12395B\"><\/rect><\/g><\/svg>", "dunkirk": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 96 96\" width=\"96\" height=\"96\" role=\"img\" aria-label=\"Dunkirk\" style=\"display:block\"><defs><clipPath id=\"a8\"><circle cx=\"48\" cy=\"48\" r=\"42\"><\/circle><\/clipPath><\/defs><circle cx=\"48\" cy=\"48\" r=\"47\" fill=\"#12395B\"><\/circle><circle cx=\"48\" cy=\"48\" r=\"45\" fill=\"#FFFFFF\"><\/circle><g clip-path=\"url(#a8)\"><rect width=\"96\" height=\"96\" fill=\"#F9D9A8\"><\/rect><circle cx=\"22\" cy=\"24\" r=\"8\" fill=\"#F6BE3B\"><\/circle><path d=\"M0 62C30 52 70 52 96 62V96H0Z\" fill=\"#8DBB74\"><\/path><path d=\"M0 74H96V96H0Z\" fill=\"#6FA56B\"><\/path><rect x=\"22\" y=\"42\" width=\"52\" height=\"28\" rx=\"0\" fill=\"#D2503A\"><\/rect><path d=\"M16 44L30 24H66L80 44Z\" fill=\"#12395B\" ><\/path><path d=\"M22 41L32 27H64L74 41Z\" fill=\"#50697A\" ><\/path><path d=\"M27 47V68\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><\/path><path d=\"M33 47V68\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><\/path><path d=\"M39 47V68\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><\/path><path d=\"M57 47V68\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><\/path><path d=\"M63 47V68\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><\/path><path d=\"M69 47V68\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><\/path><rect x=\"43\" y=\"50\" width=\"10.5\" height=\"20\" rx=\"0\" fill=\"#12395B\"><\/rect><path d=\"M43.5 50.5L53 69.5M53 50.5L43.5 69.5\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><\/path><\/g><\/svg>", "huntingtown": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 96 96\" width=\"96\" height=\"96\" role=\"img\" aria-label=\"Huntingtown\" style=\"display:block\"><defs><clipPath id=\"a9\"><circle cx=\"48\" cy=\"48\" r=\"42\"><\/circle><\/clipPath><\/defs><circle cx=\"48\" cy=\"48\" r=\"47\" fill=\"#12395B\"><\/circle><circle cx=\"48\" cy=\"48\" r=\"45\" fill=\"#FFFFFF\"><\/circle><g clip-path=\"url(#a9)\"><rect width=\"96\" height=\"96\" fill=\"#A9DCEA\"><\/rect><path d=\"M0 58H96V96H0Z\" fill=\"#7DB36F\"><\/path><path d=\"M48 60L-10 96H10ZM48 60L22 96H38ZM48 60L58 96H74ZM48 60L86 96H106Z\" fill=\"#D9A94E\"><\/path><rect x=\"58\" y=\"24\" width=\"15\" height=\"38\" rx=\"2\" fill=\"#FFFFFF\"><\/rect><path d=\"M58 27C58 14 73 14 73 27Z\" fill=\"#50697A\" ><\/path><path d=\"M58 34H73M58 43H73M58 52H73\" fill=\"none\" stroke=\"#8FA6B3\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><\/path><rect x=\"24\" y=\"42\" width=\"32\" height=\"20\" rx=\"0\" fill=\"#D2503A\"><\/rect><path d=\"M20 44L28 31H52L60 44Z\" fill=\"#12395B\" ><\/path><rect x=\"34\" y=\"48\" width=\"12\" height=\"14\" rx=\"0\" fill=\"#FFFFFF\"><\/rect><path d=\"M34 48L46 62M46 48L34 62\" fill=\"none\" stroke=\"#D2503A\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><\/path><\/g><\/svg>", "stleonard": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 96 96\" width=\"96\" height=\"96\" role=\"img\" aria-label=\"St. Leonard\" style=\"display:block\"><defs><clipPath id=\"a10\"><circle cx=\"48\" cy=\"48\" r=\"42\"><\/circle><\/clipPath><\/defs><circle cx=\"48\" cy=\"48\" r=\"47\" fill=\"#12395B\"><\/circle><circle cx=\"48\" cy=\"48\" r=\"45\" fill=\"#FFFFFF\"><\/circle><g clip-path=\"url(#a10)\"><rect width=\"96\" height=\"96\" fill=\"#A9DCEA\"><\/rect><path d=\"M0 60C20 50 34 56 48 54S80 48 96 56V70H0Z\" fill=\"#6FA56B\"><\/path><path d=\"M0 66Q8 62 16 66T32 66T48 66T64 66T80 66T96 66V96H0Z\" fill=\"#2C83AE\"><\/path><path d=\"M0 77Q8 73 16 77T32 77T48 77T64 77T80 77T96 77V96H0Z\" fill=\"#1B6791\"><\/path><path d=\"M47 12V66\" fill=\"none\" stroke=\"#12395B\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><\/path><path d=\"M50 14C64 26 72 42 74 58H50Z\" fill=\"#FFFFFF\" ><\/path><path d=\"M44 20C36 32 28 46 24 58H44Z\" fill=\"#D2503A\" ><\/path><path d=\"M62 43C67 47 71 52 73 58H50V50Z\" fill=\"#CFE0E6\" ><\/path><path d=\"M18 63H80C77 72 70 77 62 77H36C27 77 21 71 18 63Z\" fill=\"#12395B\" ><\/path><path d=\"M21 66.5H77\" fill=\"none\" stroke=\"#F6BE3B\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><\/path><\/g><\/svg>"};
+/* ================================================== */
+
+const $ = (id) => document.getElementById(id);
+const show = (id, on = true) => { $(id).hidden = !on; };
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const num = (v, d = 1) => v == null ? "Not listed" : Number(v).toLocaleString("en-US", { maximumFractionDigits: d });
+const proper = (s) => String(s ?? "").toLowerCase().replace(/(^|[\s(\/-])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+let busyTimer;
+function busy(text, ms) { clearTimeout(busyTimer); $("busy").textContent = text || ""; show("busy", !!text); if (ms) busyTimer = setTimeout(() => show("busy", false), ms); }
+
+/* ---------- splash and static bits ---------- */
+$("samples").innerHTML = CONFIG.samples.map((s) => `<li>${esc(s)}</li>`).join("");
+$("hero-icons").innerHTML = TOWNS.map((t, i) => ICONS[t[3]].replace(/\ba(\d+)\b/g, `h${i}-$1`)).join("");
+$("about").onclick = () => $("splash").showModal();
+let seen = false;
+try { seen = sessionStorage.getItem("ask-calvert") === "1"; sessionStorage.setItem("ask-calvert", "1"); } catch { /* storage blocked */ }
+if (!seen) $("splash").showModal();
+
+if (!CONFIG.appId) {
+  $("gate-title").textContent = "One step left to turn on the chat";
+  $("gate-text").textContent = "Paste your OAuth client ID into appId, near the top of the script in index.html. The map already works without it.";
+  show("signin", false);
+}
+
+/* ---------- load the SDK ---------- */
+const [esriConfig, IdentityManager, OAuthInfo, Graphic, GraphicsLayer, reactiveUtils, FeatureEffect, Extent] = await $arcgis.import([
+  "@arcgis/core/config.js", "@arcgis/core/identity/IdentityManager.js", "@arcgis/core/identity/OAuthInfo.js", "@arcgis/core/Graphic.js",
+  "@arcgis/core/layers/GraphicsLayer.js", "@arcgis/core/core/reactiveUtils.js", "@arcgis/core/layers/support/FeatureEffect.js", "@arcgis/core/geometry/Extent.js"
+]);
+esriConfig.portalUrl = CONFIG.portalUrl;
+esriConfig.applicationName = "Ask Calvert demo";
+if (CONFIG.appId) IdentityManager.registerOAuthInfos([new OAuthInfo({ appId: CONFIG.appId, portalUrl: CONFIG.portalUrl, popup: false })]);
+
+/* ---------- map ---------- */
+const mapEl = document.querySelector("arcgis-map");
+mapEl.itemId = CONFIG.webMapId;
+await mapEl.viewOnReady();
+const map = mapEl.map;
+const parcels = map.allLayers.find((l) => l.id === CONFIG.parcelLayerId) ?? map.allLayers.find((l) => l.type === "feature" && /parcel/i.test(l.title ?? ""));
+if (!parcels) { busy("The parcel layer was not found in the web map."); throw new Error("Parcel layer not found"); }
+await parcels.load();
+const OID = parcels.objectIdField;
+const outFields = parcels.fields.map((f) => f.name).filter((n) => !/^shape/i.test(n));
+
+map.allLayers.forEach((l) => { if (CONFIG.hideLayers.some((t) => (l.title ?? "").includes(t))) l.visible = false; });
+map.basemap?.baseLayers.forEach(async (l) => {          // bay blue water on the light gray basemap
+  try {
+    if (l.type !== "vector-tile") return;
+    await l.load();
+    for (const s of l.currentStyleInfo.style.layers) if (s.type === "fill" && /water|marine/i.test(s.id)) l.setPaintProperties(s.id, { "fill-color": CONFIG.water });
+  } catch (e) { console.warn("Water color skipped", e); }
+});
+
+/* ---------- parcel look: plain by default, zoning on request ---------- */
+const zoningLook = parcels.renderer;
+const plainLook = { type: "simple", symbol: { type: "simple-fill", color: [250, 251, 247, 0.75], outline: { color: [150, 172, 182, 0.55], width: 0.4 } } };
+parcels.renderer = plainLook;
+$("zoning").onclick = () => {
+  const on = $("zoning").getAttribute("aria-pressed") !== "true";
+  $("zoning").setAttribute("aria-pressed", on); $("zoning").textContent = on ? "Hide zoning colors" : "Show zoning colors";
+  parcels.renderer = on ? zoningLook : plainLook;
+  $("legend").innerHTML = (zoningLook.uniqueValueInfos ?? []).map((u) => `<div><i style="background:${u.symbol?.color?.toCss?.(true) ?? "#ccc"}"></i>${esc(u.label || u.value)}</div>`).join("");
+  show("legend", on && !!$("legend").innerHTML);
+};
+
+/* ---------- layers drawn by this app ---------- */
+const shapes = new GraphicsLayer({ title: "Result shapes", listMode: "hide" });
+const dots = new GraphicsLayer({ title: "Result dots", listMode: "hide", maxScale: 60000 });     // keeps small parcels visible when zoomed out
+const picked = new GraphicsLayer({ title: "Picked parcel", listMode: "hide" });
+const small = new GraphicsLayer({ title: "Place labels", listMode: "hide", minScale: 200000 });
+const townNames = new GraphicsLayer({ title: "Town names", listMode: "hide" });
+const towns = new GraphicsLayer({ title: "Town icons", listMode: "hide" });
+map.addMany([shapes, dots, picked, small, townNames, towns]);
+
+const label = (text, size, x, y, align) => ({ type: "text", text, color: "#0B3452", haloColor: "#FFFFFF", haloSize: 1.6, font: { family: "Montserrat", size, weight: "bold" }, xoffset: x, yoffset: y, horizontalAlignment: align, verticalAlignment: "middle" });
+for (const [name, longitude, latitude, icon, side, nudge = 0] of TOWNS) {
+  const geometry = { type: "point", longitude, latitude }, s = side === "right" ? 1 : -1;
+  towns.add(new Graphic({ geometry, symbol: { type: "picture-marker", url: "data:image/svg+xml;base64," + btoa(ICONS[icon]), width: 36, height: 36, yoffset: nudge } }));
+  townNames.add(new Graphic({ geometry, symbol: label(name, 10.5, 22 * s, nudge, side === "right" ? "left" : "right") }));
+}
+for (const [name, longitude, latitude] of PLACES) small.add(new Graphic({ geometry: { type: "point", longitude, latitude }, symbol: label(name, 9, 0, 0, "center") }));
+
+const home = new Extent({ xmin: CONFIG.land[0], ymin: CONFIG.land[1], xmax: CONFIG.land[2], ymax: CONFIG.land[3], spatialReference: { wkid: 4326 } });
+await mapEl.goTo(home, { animate: false }).catch(() => {});
+
+/* ---------- results: follow whatever the chat emphasizes ---------- */
+const DIM = "opacity(30%) grayscale(60%)";
+const GOLD = { type: "simple-fill", color: [242, 165, 30, 0.85], outline: { color: "#7A3E00", width: 1.2 } };
+const GOLD_ON = { type: "simple-fill", color: [255, 201, 60, 0.95], outline: { color: "#005E9C", width: 3 } };
+let ids = [], rows = [], selected = new Set(), run = 0;
+
+const featureLayers = map.allLayers.filter((l) => l.type === "feature");
+featureLayers.forEach((l) => reactiveUtils.watch(() => l.featureEffect, (fx) => {
+  if (l !== parcels) return;
+  if (!fx) return hideResults();
+  if (fx.excludedEffect === DIM) return;                 // our own restyle, already handled
+  showResults(fx.filter).catch((e) => { console.error(e); busy("Could not load the results. Try asking again.", 5000); });
+}));
+
+function hideResults() {
+  run++; ids = []; rows = []; selected.clear(); shapes.removeAll(); dots.removeAll();
+  show("results", false); mapEl.padding = { right: $("parcel").hidden ? 0 : 340 };
+}
+function clearAll() { featureLayers.forEach((l) => { l.featureEffect = null; }); hideResults(); busy(""); }
+
+async function fetchByIds(list, extra = {}) {
+  const out = [];
+  for (let i = 0; i < list.length; i += 1000) {
+    const q = parcels.createQuery();
+    Object.assign(q, { where: "1=1", objectIds: list.slice(i, i + 1000), outFields, returnGeometry: false, ...extra });
+    out.push(...(await parcels.queryFeatures(q)).features);
+  }
+  return out;
+}
+
+async function showResults(filter) {
+  const me = ++run;
+  busy("Finding parcels");
+  const q = parcels.createQuery();
+  q.where = filter.where || "1=1";
+  if (filter.objectIds?.length) q.objectIds = [...filter.objectIds];
+  if (filter.geometry) Object.assign(q, { geometry: filter.geometry, spatialRelationship: filter.spatialRelationship || "intersects", ...(filter.distance ? { distance: filter.distance, units: filter.units } : {}) });
+  const found = (await parcels.queryObjectIds(q)) ?? [];
+  if (me !== run) return;
+  if (!found.length) { clearAll(); return busy("No parcels matched.", 4000); }
+
+  const big = found.length > CONFIG.drawLimit;
+  let feats;
+  if (big) {                                             // too many to outline: brighten them and list the largest
+    const top = q.clone(); Object.assign(top, { outFields, returnGeometry: false, orderByFields: ["Acres DESC"], num: CONFIG.listLimit });
+    feats = (await parcels.queryFeatures(top)).features;
+  } else {
+    feats = await fetchByIds(found, { returnGeometry: true, outSpatialReference: mapEl.spatialReference });
+    feats.sort((a, b) => (b.attributes.Acres ?? 0) - (a.attributes.Acres ?? 0));
+  }
+  if (me !== run) return;
+
+  ids = found; rows = feats; selected = new Set(); shapes.removeAll(); dots.removeAll();
+  parcels.featureEffect = new FeatureEffect({ filter, includedEffect: big ? "saturate(180%) drop-shadow(0px, 0px, 3px, #7A3E00)" : null, excludedEffect: DIM });
+  if (!big) {
+    shapes.addMany(feats.filter((f) => f.geometry).map((f) => new Graphic({ geometry: f.geometry, attributes: { id: f.attributes[OID] }, symbol: GOLD })));
+    dots.addMany(feats.filter((f) => f.geometry?.extent && !(f.attributes.Acres > 15)).map((f) => new Graphic({ geometry: f.geometry.extent.center, symbol: { type: "simple-marker", size: 7, color: "#F2A51E", outline: { color: "#7A3E00", width: 1 } } })));
+  }
+  closeParcel(); drawList(); show("results"); mapEl.padding = { right: 340 }; busy("");
+  if (!big && shapes.graphics.length) {
+    const area = shapes.graphics.reduce((sum, g) => (sum ? sum.union(g.geometry.extent) : g.geometry.extent.clone()), null);
+    await mapEl.goTo(area.expand(1.25)).catch(() => {});
+  }
+}
+
+function drawList() {
+  $("count").textContent = `${ids.length.toLocaleString("en-US")} parcel${ids.length === 1 ? "" : "s"}`;
+  $("list").innerHTML = rows.slice(0, CONFIG.listLimit).map((f, i) => {
+    const a = f.attributes, name = a.Address ? proper(a.Address) : "No address on file";
+    return `<li><input type="checkbox" data-id="${a[OID]}" aria-label="Select ${esc(name)}"><button type="button" data-row="${i}"><strong>${esc(name)}</strong>${num(a.Acres)} acres, ${esc((a.Zoning ?? "zoning not listed").replace(/ District$/, ""))}</button></li>`;
+  }).join("");
+  const n = Math.min(rows.length, CONFIG.listLimit);
+  $("shown").textContent = n < ids.length ? `Showing the largest ${n}` : "";
+  syncSelection();
+}
+function syncSelection() {
+  const n = selected.size, all = n === ids.length;
+  $("export").textContent = `Export ${n ? `${n.toLocaleString("en-US")} selected` : `all ${ids.length.toLocaleString("en-US")}`} to CSV`;
+  $("select-all").textContent = all ? "Select none" : `Select all ${ids.length.toLocaleString("en-US")}`;
+  $("list").querySelectorAll("input").forEach((c) => { c.checked = selected.has(Number(c.dataset.id)); });
+  shapes.graphics.forEach((g) => { g.symbol = selected.has(g.attributes.id) ? GOLD_ON : GOLD; });
+}
+$("list").addEventListener("change", (e) => { const id = Number(e.target.dataset.id); e.target.checked ? selected.add(id) : selected.delete(id); syncSelection(); });
+$("list").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) openById(rows[b.dataset.row].attributes[OID]); });
+$("select-all").onclick = () => { selected = selected.size === ids.length ? new Set() : new Set(ids); syncSelection(); };
+$("clear").onclick = $("clear-x").onclick = clearAll;
+
+$("export").onclick = async () => {
+  const want = selected.size ? [...selected] : ids;
+  $("export").disabled = true; busy(`Exporting ${want.length.toLocaleString("en-US")} parcels`);
+  try {
+    const feats = await fetchByIds(want), fields = parcels.fields.filter((f) => outFields.includes(f.name) && f.name !== OID);
+    const cell = (v) => { let s = String(v ?? ""); if (typeof v === "string" && /^[=+\-@]/.test(s)) s = "'" + s; return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+    const csv = "\ufeff" + [fields.map((f) => cell(f.alias || f.name)), ...feats.map((f) => fields.map((x) => cell(f.attributes[x.name])))].map((r) => r.join(",")).join("\r\n");
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([csv], { type: "text/csv" })), download: "calvert_parcels.csv" });
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    busy(`Exported ${feats.length.toLocaleString("en-US")} parcels`, 3000);
+  } catch (e) { console.error(e); busy("The export did not finish. Try again.", 5000); }
+  $("export").disabled = false;
+};
+
+/* ---------- click a parcel ---------- */
+let stack = [], at = 0, assistant = null, asking = false;
+const CRIT = { IDA: "Intensely Developed Area (IDA)", LDA: "Limited Development Area (LDA)", "LDA-3": "Limited Development Area (LDA-3)", RCA: "Resource Conservation Area (RCA)", FEDERAL: "Federal land" };
+
+mapEl.addEventListener("arcgisViewClick", async (event) => {
+  try {
+    const point = event.detail.mapPoint, pins = featureLayers.filter((l) => l.geometryType === "point" && l.visible).toArray();
+    const hit = pins.length ? await mapEl.hitTest(event.detail, { include: pins }).catch(() => null) : null;
+    const place = hit?.results.find((r) => r.type === "graphic");
+    if (place) return void await mapEl.openPopup({ features: [place.graphic], location: place.graphic.geometry });
+    await mapEl.closePopup().catch(() => {});
+    const q = parcels.createQuery();
+    Object.assign(q, { where: "1=1", geometry: point, spatialRelationship: "intersects", outFields, returnGeometry: true, outSpatialReference: mapEl.spatialReference });
+    const feats = (await parcels.queryFeatures(q)).features;
+    feats.length ? openParcel(feats) : closeParcel();
+  } catch (e) { console.error(e); }
+});
+async function openById(id) {
+  try {
+    const feats = await fetchByIds([id], { returnGeometry: true, outSpatialReference: mapEl.spatialReference });
+    if (feats.length) { openParcel(feats); await mapEl.goTo(feats[0].geometry.extent.clone().expand(2.5)); }
+  } catch (e) { console.error(e); }
+}
+function closeParcel() { stack = []; picked.removeAll(); show("parcel", false); if (ids.length) show("results"); else mapEl.padding = { right: 0 }; }
+function openParcel(feats) { stack = feats; at = 0; show("results", false); mapEl.padding = { right: 340 }; drawParcel(); show("parcel"); $("parcel").scrollTop = 0; }
+
+function drawParcel() {
+  const f = stack[at], a = f.attributes;
+  picked.removeAll();
+  picked.addMany([new Graphic({ geometry: f.geometry, symbol: { type: "simple-fill", color: [242, 177, 52, 0.35], outline: { color: "#FFFFFF", width: 6 } } }), new Graphic({ geometry: f.geometry, symbol: { type: "simple-fill", color: [0, 0, 0, 0], outline: { color: "#005E9C", width: 3 } } })]);
+  const text = (v) => esc(v ?? "Not listed"), line = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
+  const badge = (k, v) => `<span class="badge ${v === "Yes" ? "yes" : ""}">${k}: <strong>${text(v)}</strong></span>`;
+  const section = (t, body, open) => `<details ${open ? "open" : ""}><summary>${t}</summary><dl>${body}</dl></details>`;
+  $("parcel").innerHTML = `
+    <div class="banner"><div class="top"><h2>${a.Address ? esc(proper(a.Address)) : "No address on file"}</h2><button type="button" class="x" data-act="close" aria-label="Close parcel">&#10005;</button></div><p class="note">${text(a.LandUse)}</p></div>
+    ${stack.length > 1 ? `<div class="top"><button type="button" class="btn" data-act="prev">Previous</button><span class="note">${at + 1} of ${stack.length}</span><button type="button" class="btn" data-act="next">Next</button></div>` : ""}
+    <div class="scroll stack">
+      <div class="tiles"><div class="tile"><strong>${a.TotalValue == null ? "Not listed" : "$" + num(a.TotalValue, 0)}</strong>Total value</div><div class="tile"><strong>${num(a.Acres, 2)}</strong>Acres</div><div class="tile"><strong>${a.YearBuilt ?? "Not listed"}</strong>Year built</div></div>
+      <div class="badges">${badge("Critical Area", a.InCriticalArea)}${badge("Flood zone", a.InFloodZone)}</div>
+      <div>
+        ${section("Zoning and land use", line("Zoning", text(a.Zoning)) + line("Land use", text(a.LandUse)), true)}
+        ${section("Environment", (a.InCriticalArea === "Yes" ? line("Designation", esc(CRIT[a.CriticalAreaType] ?? a.CriticalAreaType ?? "Not listed")) + line("Critical Area acres", num(a.CriticalAreaAcres, 2)) : "") + line("Watershed", text(a.Watershed)))}
+        ${section("Preservation and history", line("Land preservation", text(a.InLandPreservation)) + line("Historic district", text(a.InHistoricDistrict)))}
+        ${section("Where to vote", line("Polling place", esc(proper(a.PollingPlace ?? "Not listed"))) + line("Address", esc(proper(a.PollingAddress ?? "Not listed"))) + line("Before you go", "Confirm with the Board of Elections"))}
+      </div>
+      <form class="stack" data-act="ask"><label for="q" style="font-weight:700">Ask about this parcel</label>
+        <div class="ask"><input id="q" autocomplete="off" placeholder="${assistant ? "Type a question" : "Sign in to ask"}" ${assistant ? "" : "disabled"}><button class="btn solid" ${assistant ? "" : "disabled"}>Ask</button></div>
+        ${assistant ? `<div class="quick"><button type="button">Is it in a flood zone?</button><button type="button">How does its value compare to the average for its zoning district?</button></div>` : ""}
+      </form>
+    </div>`;
+}
+$("parcel").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.act === "close") closeParcel();
+  else if (b.dataset.act === "prev" || b.dataset.act === "next") { at = (at + (b.dataset.act === "next" ? 1 : -1) + stack.length) % stack.length; drawParcel(); }
+  else if (b.closest(".quick")) askParcel(b.textContent);
+});
+$("parcel").addEventListener("submit", (e) => { e.preventDefault(); askParcel($("q").value); });
+async function askParcel(question) {
+  question = question.trim(); if (!question || !assistant || asking || !stack.length) return;
+  const a = stack[at].attributes; asking = true; $("q").value = "";
+  try { await assistant.submitMessage(`${question} (This question is about the parcel where ${OID} = ${a[OID]}${a.Address ? ` and Address = '${a.Address}'` : ""}.)`); }
+  catch (e) { console.error(e); busy("The chat could not take that question. Try again.", 4000); }
+  asking = false;
+}
+
+/* ---------- sign in, then start Esri's assistant ---------- */
+const sharing = CONFIG.portalUrl + "/sharing";
+async function startChat() {
+  await customElements.whenDefined("arcgis-assistant");
+  const el = document.createElement("arcgis-assistant");
+  for (const agent of ["navigation", "data-exploration", "help"]) el.append(document.createElement(`arcgis-assistant-${agent}-agent`));
+  Object.assign(el, { referenceElement: mapEl, entryMessage: "Hi! Ask me about parcels, zoning, flood zones, and more. Not sure where to start? Try a question here.", suggestedPrompts: CONFIG.samples, copyEnabled: true, logEnabled: true });
+  el.addEventListener("arcgisError", (e) => console.error("Assistant:", e.detail));
+  $("chat").replaceChildren(el);
+  assistant = el; show("signout"); if (stack.length) drawParcel();
+}
+$("signin").onclick = async () => { try { await IdentityManager.getCredential(sharing); await startChat(); } catch (e) { console.error(e); busy("Sign in did not finish. Try again.", 5000); } };
+$("signout").onclick = () => { IdentityManager.destroyCredentials(); location.reload(); };
+
+if (CONFIG.appId) {
+  const signedIn = await IdentityManager.checkSignInStatus(sharing).then(() => true, () => false);
+  if (signedIn) await startChat();
+}
+</script>
+</body>
+</html>
