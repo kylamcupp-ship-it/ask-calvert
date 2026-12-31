@@ -78,10 +78,30 @@
   .ask { display: flex; gap: 6px; } .ask input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid #7C98A8; border-radius: 12px; }
   .quick { display: flex; flex-wrap: wrap; gap: 6px; } .quick button { min-height: 36px; padding: 0 12px; border: 1px solid #BCD0DB; border-radius: 18px; background: #fff; font-size: 13px; font-weight: 600; } .quick button:hover { background: var(--pale); }
 
-  #tools { position: absolute; left: 64px; top: 15px; } #tools .btn { box-shadow: 0 2px 8px rgba(11,52,82,.2); }
+  #tools { position: absolute; left: 64px; top: 15px; display: flex; gap: 8px; flex-wrap: wrap; max-width: calc(100% - 80px); } #tools .btn { box-shadow: 0 2px 8px rgba(11,52,82,.2); }
   #legend { position: absolute; left: 15px; bottom: 34px; max-height: 45%; overflow: auto; padding: 12px 14px; background: #fff; border-radius: 14px; box-shadow: 0 6px 18px rgba(11,52,82,.2); font-size: 12px; }
   #legend div { display: flex; align-items: center; gap: 8px; padding: 2px 0; } #legend i { width: 14px; height: 14px; border-radius: 3px; border: 1px solid #7C98A8; flex: none; }
   #busy { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); padding: 10px 18px; border-radius: 22px; background: var(--ink); color: #fff; font-weight: 600; font-size: 14px; }
+
+  .two { display: flex; gap: 8px; } .two .btn { flex: 1; padding: 0 6px; }
+  .tabs { display: flex; padding: 4px; gap: 4px; background: var(--pale); border-radius: 12px; }
+  .tabs button { flex: 1; min-height: 38px; border: 0; border-radius: 9px; background: none; font-weight: 700; font-size: 14px; color: var(--sub); }
+  .tabs button[aria-selected="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(11,52,82,.2); }
+  #charts h3 { font-size: 14px; font-weight: 700; } #charts { display: flex; flex-direction: column; gap: 12px; }
+  .donut { display: block; width: 168px; height: 168px; margin: 0 auto; } .donut path, .donut circle { transition: opacity .15s; }
+  .donut .n { font: 800 25px Montserrat, Verdana, sans-serif; fill: var(--ink); } .donut .t { font: 600 11px Montserrat, Verdana, sans-serif; fill: var(--sub); }
+  .key { width: 100%; border-collapse: collapse; font-size: 13px; } .key td { padding: 4px 0; } .key td + td { text-align: right; font-weight: 700; white-space: nowrap; padding-left: 8px; } .key td:last-child { width: 48px; font-weight: 500; color: var(--sub); }
+  .key i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 8px; } .key tr:hover td { background: var(--pale); }
+  .bars { display: flex; flex-direction: column; gap: 9px; font-size: 13px; } .bars div { display: flex; justify-content: space-between; gap: 8px; } .bars b { font-weight: 700; }
+  .bars i { display: block; height: 9px; min-width: 3px; margin-top: 3px; border-radius: 0 4px 4px 0; background: #257DE0; }
+
+  #glow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #grow { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); width: min(720px, calc(100% - 32px)); padding: 16px 22px 14px; border-radius: 20px; background: rgba(5,20,34,.92); border: 1px solid #2B5269; color: #fff; box-shadow: 0 18px 44px rgba(0,0,0,.5); }
+  #grow .row { display: flex; align-items: center; gap: 18px; } #year { font-size: 46px; line-height: 1; font-weight: 800; color: #FFC24A; min-width: 128px; font-variant-numeric: tabular-nums; }
+  #built { font-size: 17px; font-weight: 700; } #fact { font-size: 13px; color: #BBD3DF; } #grow .row > div { flex: 1; min-width: 0; }
+  #play, #grow-x { width: 50px; height: 50px; flex: none; border: 0; border-radius: 25px; background: #FFC24A; color: #0A2234; font-size: 18px; } #grow-x { width: 44px; height: 44px; background: #1A4760; color: #fff; }
+  #bars { display: block; width: 100%; height: 54px; margin-top: 10px; } #slide { display: block; width: 100%; height: 26px; margin: 0; accent-color: #FFC24A; cursor: pointer; }
+  #grow .foot { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: #BBD3DF; }
 
   dialog { width: min(620px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: 20px; color: var(--ink); box-shadow: 0 24px 60px rgba(0,0,0,.4); overflow: auto; }
   dialog::backdrop { background: rgba(6,24,42,.7); }
@@ -94,6 +114,7 @@
     header p { display: none; } header { padding: 8px 14px; }
     main { flex-direction: column-reverse; }
     #chat { width: auto; height: 48%; border: 0; border-top: 1px solid var(--line); }
+    #grow .row { gap: 10px; } #year { font-size: 32px; min-width: 88px; } #fact { display: none; }
     .panel { top: auto; bottom: 12px; right: 12px; max-height: 80%; max-width: calc(100% - 24px); }
   }
 </style>
@@ -125,21 +146,29 @@
       <arcgis-zoom slot="top-left"></arcgis-zoom>
       <arcgis-home slot="top-left"></arcgis-home>
     </arcgis-map>
-    <div id="tools"><button type="button" class="btn" id="zoning" aria-pressed="false">Show zoning colors</button></div>
+    <div id="tools"><button type="button" class="btn" id="zoning" aria-pressed="false">Show zoning colors</button><button type="button" class="btn solid" id="grow-open">Watch Calvert grow</button></div>
+    <canvas id="glow" aria-hidden="true" hidden></canvas>
     <div id="legend" hidden></div>
 
     <aside class="panel" id="results" aria-label="Results" hidden>
       <div class="top"><h2 id="count"></h2><button type="button" class="x" id="clear-x" aria-label="Clear results">&#10005;</button></div>
-      <ul id="list" class="scroll"></ul>
-      <span class="note" id="shown"></span>
+      <div class="tiles" id="totals"></div>
+      <div class="tabs" role="tablist" aria-label="Results view"><button type="button" role="tab" id="tab-charts" aria-controls="view-charts" aria-selected="true">Charts</button><button type="button" role="tab" id="tab-list" aria-controls="view-list" aria-selected="false">List</button></div>
+      <div class="scroll" id="view-charts" role="tabpanel" aria-labelledby="tab-charts"><div id="charts"></div></div>
+      <div class="scroll" id="view-list" role="tabpanel" aria-labelledby="tab-list" hidden><ul id="list"></ul><span class="note" id="shown"></span></div>
       <div class="stack">
         <button type="button" class="btn solid" id="export"></button>
-        <button type="button" class="btn" id="select-all"></button>
-        <button type="button" class="btn" id="clear">Clear results</button>
+        <div class="two"><button type="button" class="btn" id="select-all"></button><button type="button" class="btn" id="clear">Clear</button></div>
       </div>
     </aside>
 
     <aside class="panel" id="parcel" aria-label="Selected parcel" hidden></aside>
+    <section id="grow" aria-label="Growth timeline" hidden>
+      <div class="row"><button type="button" id="play" aria-label="Play">&#9654;</button><strong id="year"></strong><div><p id="built"></p><p id="fact"></p></div><button type="button" id="grow-x" aria-label="Close timeline">&#10005;</button></div>
+      <svg id="bars" aria-hidden="true" preserveAspectRatio="none"></svg>
+      <input type="range" id="slide" min="0" step="1" aria-label="Year">
+      <div class="foot"><span>By the year each parcel's main building was built. Older years are often estimates.</span></div>
+    </section>
     <div id="busy" role="status" hidden></div>
   </section>
 </main>
@@ -157,12 +186,14 @@
 <script type="module">
 /* ==================== SETTINGS ==================== */
 const CONFIG = {
-  appId: "FPYzf5wKZkfs9pEn",                                        // <-- paste your OAuth client ID here
+  appId: "FPYzf5wKZkfs9pEn",                        // <-- paste your OAuth client ID here
   portalUrl: "https://www.arcgis.com",
   webMapId: "e3e9057648e44445909068c3049d2fee",
   parcelLayerId: "1a2c82a87eb-layer-78",
-  hideLayers: ["Calvert Places", "Maryland Political Boundaries"],   // replaced by the custom look
+  hideLayers: ["Calvert Places", "Maryland Political Boundaries", "Calvert County Boundary"],   // replaced by the custom look
   water: "#BFE0EA",
+  shoreline: "https://mdgeodata.md.gov/imap/rest/services/Boundaries/MD_PhysicalBoundaries/FeatureServer/0",   // land only, for the mask
+  streetScale: 40000,                               // zoom in past this to see streets and their names
   land: [-76.71, 38.30, -76.37, 38.78],             // starting view: west, south, east, north
   drawLimit: 2000,                                  // most results to outline one by one
   listLimit: 50,                                    // most results to show in the list
@@ -210,9 +241,9 @@ if (!CONFIG.appId) {
 }
 
 /* ---------- load the SDK ---------- */
-const [esriConfig, IdentityManager, OAuthInfo, Graphic, GraphicsLayer, reactiveUtils, FeatureEffect, Extent] = await $arcgis.import([
+const [esriConfig, IdentityManager, OAuthInfo, Graphic, GraphicsLayer, reactiveUtils, FeatureEffect, Extent, FeatureLayer, esriRequest] = await $arcgis.import([
   "@arcgis/core/config.js", "@arcgis/core/identity/IdentityManager.js", "@arcgis/core/identity/OAuthInfo.js", "@arcgis/core/Graphic.js",
-  "@arcgis/core/layers/GraphicsLayer.js", "@arcgis/core/core/reactiveUtils.js", "@arcgis/core/layers/support/FeatureEffect.js", "@arcgis/core/geometry/Extent.js"
+  "@arcgis/core/layers/GraphicsLayer.js", "@arcgis/core/core/reactiveUtils.js", "@arcgis/core/layers/support/FeatureEffect.js", "@arcgis/core/geometry/Extent.js", "@arcgis/core/layers/FeatureLayer.js", "@arcgis/core/request.js"
 ]);
 esriConfig.portalUrl = CONFIG.portalUrl;
 esriConfig.applicationName = "Ask Calvert demo";
@@ -241,14 +272,28 @@ map.basemap?.baseLayers.forEach(async (l) => {          // bay blue water on the
 /* ---------- parcel look: plain by default, zoning on request ---------- */
 const zoningLook = parcels.renderer;
 const plainLook = { type: "simple", symbol: { type: "simple-fill", color: [250, 251, 247, 0.75], outline: { color: [150, 172, 182, 0.55], width: 0.4 } } };
-parcels.renderer = plainLook;
+const goldLook = { type: "simple", symbol: { type: "simple-fill", color: [242, 165, 30, 0.9], outline: { color: "#7A3E00", width: 0.6 } } };
+let zoningOn = false, manyResults = false;
+const applyLook = () => { parcels.renderer = manyResults ? goldLook : zoningOn ? zoningLook : plainLook; };
+applyLook();
 $("zoning").onclick = () => {
   const on = $("zoning").getAttribute("aria-pressed") !== "true";
   $("zoning").setAttribute("aria-pressed", on); $("zoning").textContent = on ? "Hide zoning colors" : "Show zoning colors";
-  parcels.renderer = on ? zoningLook : plainLook;
+  zoningOn = on; applyLook();
   $("legend").innerHTML = (zoningLook.uniqueValueInfos ?? []).map((u) => `<div><i style="background:${u.symbol?.color?.toCss?.(true) ?? "#ccc"}"></i>${esc(u.label || u.value)}</div>`).join("");
   show("legend", on && !!$("legend").innerHTML);
 };
+
+/* ---------- mask: neighbors go quiet, Calvert lifts off the water ---------- */
+const shore = (where, color, line, extra) => new FeatureLayer({
+  url: CONFIG.shoreline, definitionExpression: where, outFields: ["OBJECTID"], listMode: "hide", legendEnabled: false, popupEnabled: false,
+  renderer: { type: "simple", symbol: { type: "simple-fill", color, outline: { color: line, width: 1 } } }, ...extra
+});
+const neighbors = shore("COUNTY <> 'Calvert'", "#E4ECEC", "#E4ECEC", { title: "Neighbor mask" });
+const land = shore("COUNTY = 'Calvert'", "#F6F8F3", "#5D9DB6", { title: "Calvert land", maxScale: CONFIG.streetScale, effect: "drop-shadow(0px, 0px, 14px, #4F9DBB) drop-shadow(0px, 5px, 8px, rgba(11, 52, 82, 0.35))" });
+map.add(neighbors, 0); map.add(land, 1);
+map.basemap?.referenceLayers.forEach((l) => { l.minScale = CONFIG.streetScale; });       // basemap labels only when zoomed in
+mapEl.constraints = { minScale: 900000, geometry: new Extent({ xmin: -77.0, ymin: 38.1, xmax: -76.1, ymax: 38.95, spatialReference: { wkid: 4326 } }) };
 
 /* ---------- layers drawn by this app ---------- */
 const shapes = new GraphicsLayer({ title: "Result shapes", listMode: "hide" });
@@ -271,7 +316,7 @@ const home = new Extent({ xmin: CONFIG.land[0], ymin: CONFIG.land[1], xmax: CONF
 await mapEl.goTo(home, { animate: false }).catch(() => {});
 
 /* ---------- results: follow whatever the chat emphasizes ---------- */
-const DIM = "opacity(30%) grayscale(60%)";
+const DIM = "grayscale(100%) brightness(150%) opacity(30%)";
 const GOLD = { type: "simple-fill", color: [242, 165, 30, 0.85], outline: { color: "#7A3E00", width: 1.2 } };
 const GOLD_ON = { type: "simple-fill", color: [255, 201, 60, 0.95], outline: { color: "#005E9C", width: 3 } };
 let ids = [], rows = [], selected = new Set(), run = 0;
@@ -286,7 +331,7 @@ featureLayers.forEach((l) => reactiveUtils.watch(() => l.featureEffect, (fx) => 
 
 function hideResults() {
   run++; ids = []; rows = []; selected.clear(); shapes.removeAll(); dots.removeAll();
-  show("results", false); mapEl.padding = { right: $("parcel").hidden ? 0 : 340 };
+  manyResults = false; applyLook(); show("results", false); mapEl.padding = { right: $("parcel").hidden ? 0 : 340 };
 }
 function clearAll() { featureLayers.forEach((l) => { l.featureEffect = null; }); hideResults(); busy(""); }
 
@@ -301,6 +346,7 @@ async function fetchByIds(list, extra = {}) {
 }
 
 async function showResults(filter) {
+  closeGrowth();
   const me = ++run;
   busy("Finding parcels");
   const q = parcels.createQuery();
@@ -323,13 +369,19 @@ async function showResults(filter) {
   if (me !== run) return;
 
   ids = found; rows = feats; selected = new Set(); shapes.removeAll(); dots.removeAll();
-  parcels.featureEffect = new FeatureEffect({ filter, includedEffect: big ? "saturate(180%) drop-shadow(0px, 0px, 3px, #7A3E00)" : null, excludedEffect: DIM });
+  parcels.featureEffect = new FeatureEffect({ filter, excludedEffect: DIM });
+  manyResults = big; applyLook();
   if (!big) {
     shapes.addMany(feats.filter((f) => f.geometry).map((f) => new Graphic({ geometry: f.geometry, attributes: { id: f.attributes[OID] }, symbol: GOLD })));
     dots.addMany(feats.filter((f) => f.geometry?.extent && !(f.attributes.Acres > 15)).map((f) => new Graphic({ geometry: f.geometry.extent.center, symbol: { type: "simple-marker", size: 7, color: "#F2A51E", outline: { color: "#7A3E00", width: 1 } } })));
   }
-  closeParcel(); drawList(); show("results"); mapEl.padding = { right: 340 }; busy("");
-  if (!big && shapes.graphics.length) {
+  const stats = big ? await groupStats(q).catch((e) => { console.error(e); return null; }) : groupLocal(feats);
+  if (me !== run) return;
+  closeParcel(); drawList(); drawCharts(stats); setTab("charts"); show("results"); mapEl.padding = { right: 340 }; busy("");
+  if (big) {
+    const { extent } = await parcels.queryExtent(q).catch(() => ({}));
+    if (extent && me === run) await mapEl.goTo(extent.clone().expand(1.15)).catch(() => {});
+  } else if (shapes.graphics.length) {
     const area = shapes.graphics.reduce((sum, g) => (sum ? sum.union(g.geometry.extent) : g.geometry.extent.clone()), null);
     await mapEl.goTo(area.expand(1.25)).catch(() => {});
   }
@@ -348,7 +400,7 @@ function drawList() {
 function syncSelection() {
   const n = selected.size, all = n === ids.length;
   $("export").textContent = `Export ${n ? `${n.toLocaleString("en-US")} selected` : `all ${ids.length.toLocaleString("en-US")}`} to CSV`;
-  $("select-all").textContent = all ? "Select none" : `Select all ${ids.length.toLocaleString("en-US")}`;
+  $("select-all").textContent = all ? "Select none" : "Select all";
   $("list").querySelectorAll("input").forEach((c) => { c.checked = selected.has(Number(c.dataset.id)); });
   shapes.graphics.forEach((g) => { g.symbol = selected.has(g.attributes.id) ? GOLD_ON : GOLD; });
 }
@@ -371,14 +423,173 @@ $("export").onclick = async () => {
   $("export").disabled = false;
 };
 
+/* ---------- charts for the current results ---------- */
+// each zoning district keeps its own color, whatever the question
+const ZONE_COLORS = { "Rural Community District": "#257DE0", "Residential District": "#F47230", "Waterfront Community District": "#00B894", "Town Center": "#F2A600", "Rural Neighborhood District": "#EE7FAC", "Farm and Forest District": "#008A17", "Marine Commercial": "#6A4CE2", "Light Industrial": "#EC4647", "No county zoning": "#8496A1" };
+const ZONE_ORDER = Object.keys(ZONE_COLORS), OTHER = "#4B5B66";
+const money = (v) => v >= 1e9 ? `$${(v / 1e9).toFixed(1)}B` : v >= 1e6 ? `$${(v / 1e6).toFixed(1)}M` : `$${Math.round(v / 1000).toLocaleString("en-US")}K`;
+const pct = (n, all) => { const p = (n / all) * 100; return p > 0 && p < 1 ? "<1%" : `${Math.round(p)}%`; };
+
+function groupLocal(feats) {
+  const group = (field) => { const m = new Map(); for (const { attributes: a } of feats) { const k = a[field] ?? "Not listed"; m.set(k, (m.get(k) ?? 0) + 1); } return [...m].map(([name, n]) => ({ name, n })); };
+  const valued = feats.filter((f) => f.attributes.TotalValue != null), sum = (list, field) => list.reduce((t, f) => t + (f.attributes[field] ?? 0), 0);
+  return { zoning: group("Zoning"), use: group("LandUse"), acres: sum(feats, "Acres"), value: sum(valued, "TotalValue"), valued: valued.length };
+}
+async function groupStats(q) {
+  const stat = (statisticType, onStatisticField, outStatisticFieldName) => ({ statisticType, onStatisticField, outStatisticFieldName });
+  const ask = async (field) => {
+    const g = q.clone(); Object.assign(g, { groupByFieldsForStatistics: [field], returnGeometry: false, outStatistics: [stat("count", OID, "n"), stat("sum", "Acres", "acres"), stat("sum", "TotalValue", "value"), stat("count", "TotalValue", "valued")] });
+    return (await parcels.queryFeatures(g)).features.map(({ attributes: a }) => ({ name: a[field] ?? "Not listed", n: a.n, acres: a.acres ?? 0, value: a.value ?? 0, valued: a.valued ?? 0 }));
+  };
+  const [zoning, use] = await Promise.all([ask("Zoning"), ask("LandUse")]), sum = (k) => zoning.reduce((t, z) => t + z[k], 0);
+  return { zoning, use, acres: sum("acres"), value: sum("value"), valued: sum("valued") };
+}
+function drawCharts(stats) {
+  if (!stats) { $("totals").innerHTML = ""; $("charts").innerHTML = `<p class="note">The charts did not load. The list still works.</p>`; return; }
+  const total = ids.length, tile = (v, t) => `<div class="tile"><strong>${v}</strong>${t}</div>`;
+  $("totals").innerHTML = tile(num(stats.acres, stats.acres < 100 ? 1 : 0), "Total acres") + tile(stats.valued ? money(stats.value / stats.valued) : "Not listed", "Average value") + tile(stats.valued ? money(stats.value) : "Not listed", "Total value");
+
+  // zoning donut: the five largest, the rest together
+  const top = [...stats.zoning].sort((a, b) => b.n - a.n), keep = top.length > 6 ? top.slice(0, 5) : top, rest = top.slice(keep.length);
+  const slices = keep.map((z) => ({ ...z, color: ZONE_COLORS[z.name] ?? OTHER })).sort((a, b) => ZONE_ORDER.indexOf(a.name) - ZONE_ORDER.indexOf(b.name));
+  if (rest.length) slices.push({ name: "Other districts", n: rest.reduce((t, z) => t + z.n, 0), color: OTHER, more: rest.map((z) => z.name).join(", ") });
+  const short = (z) => esc(z.replace(/ District$/, ""));
+  let zoning = `<p>All of them are zoned <strong>${short(top[0]?.name ?? "Not listed")}</strong>.</p>`;
+  if (slices.length > 1) {
+    let a = -Math.PI / 2; const R = 80, r = 52, pt = (rad, ang) => `${(84 + rad * Math.cos(ang)).toFixed(2)} ${(84 + rad * Math.sin(ang)).toFixed(2)}`;
+    const arcs = slices.map((z, i) => { const b = a + (z.n / total) * Math.PI * 2, big = b - a > Math.PI ? 1 : 0; const d = `M${pt(R, a)}A${R} ${R} 0 ${big} 1 ${pt(R, b)}L${pt(r, b)}A${r} ${r} 0 ${big} 0 ${pt(r, a)}Z`; a = b; return `<path data-i="${i}" d="${d}" fill="${z.color}" stroke="#fff" stroke-width="2"></path>`; }).join("");
+    zoning = `<svg class="donut" viewBox="0 0 168 168" role="img" aria-label="Donut chart of parcels by zoning district. The table below has the numbers.">${arcs}<text class="n" x="84" y="86" text-anchor="middle"></text><text class="t" x="84" y="103" text-anchor="middle"></text></svg>
+      <table class="key"><tbody>${[...slices].map((z, i) => ({ ...z, i })).sort((x, y) => (x.more ? 1 : y.more ? -1 : y.n - x.n)).map((z) => `<tr data-i="${z.i}"${z.more ? ` title="${esc(z.more)}"` : ""}><td><i style="background:${z.color}"></i>${short(z.name)}</td><td>${z.n.toLocaleString("en-US")}</td><td>${pct(z.n, total)}</td></tr>`).join("")}</tbody></table>`;
+  }
+  // land use bars: one measure, one color
+  const uses = [...stats.use].sort((a, b) => b.n - a.n), shown = uses.slice(0, 5), more = uses.slice(5).reduce((t, u) => t + u.n, 0);
+  if (more) shown.push({ name: "All other uses", n: more });
+  const max = Math.max(...shown.map((u) => u.n));
+  const bars = shown.map((u) => `<div style="display:block"><div><span>${esc(u.name)}</span><b>${u.n.toLocaleString("en-US")}</b></div><i style="width:${(u.n / max) * 100}%"></i></div>`).join("");
+  $("charts").innerHTML = `<h3>By zoning district</h3>${zoning}<h3>By land use</h3><div class="bars">${bars}</div>`;
+
+  const svg = $("charts").querySelector("svg"); if (!svg) return;
+  const focus = (i) => {
+    const z = slices[i]; svg.querySelector(".n").textContent = (z ? z.n : total).toLocaleString("en-US");
+    svg.querySelector(".t").textContent = z ? pct(z.n, total) + " of results" : "parcels";
+    svg.querySelectorAll("path").forEach((p) => { p.style.opacity = !z || p.dataset.i === String(i) ? 1 : 0.25; });
+  };
+  focus(); $("charts").onpointerover = (e) => focus(e.target.closest("[data-i]")?.dataset.i); $("charts").onpointerleave = () => focus();
+}
+function setTab(which) { for (const t of ["charts", "list"]) { $("tab-" + t).setAttribute("aria-selected", t === which); $("tab-" + t).tabIndex = t === which ? 0 : -1; show("view-" + t, t === which); } }
+for (const [t, other] of [["charts", "list"], ["list", "charts"]]) {
+  $("tab-" + t).onclick = () => setTab(t);
+  $("tab-" + t).onkeydown = (e) => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { setTab(other); $("tab-" + other).focus(); } };
+}
+
+/* ---------- watch Calvert grow ---------- */
+const LAST = new Date().getFullYear();
+const STEPS = [1650, 1700, 1750, ...Array.from({ length: 10 }, (_, i) => 1800 + i * 10), ...Array.from({ length: LAST - 1899 }, (_, i) => 1900 + i)];
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+let growing = false, step = 0, ticker = null, homes = null, saved = null, extentWatch = null, base = null;
+
+function loadHomes() {                                   // one dot per parcel with a year built
+  return homes ??= (async () => {
+    const where = `YearBuilt > 0 AND YearBuilt <= ${LAST}`, q = parcels.createQuery(); q.where = where;
+    const count = await parcels.queryFeatureCount(q), size = 2000, pages = Math.ceil(count / size), all = Array.from({ length: pages });
+    let next = 0;
+    const worker = async () => { while (next < pages) { const p = next++; all[p] = (await esriRequest(`${parcels.url}/${parcels.layerId}/query`, { query: { f: "json", where, outFields: "YearBuilt", returnGeometry: false, returnCentroid: true, outSR: mapEl.spatialReference.wkid, orderByFields: OID, resultOffset: p * size, resultRecordCount: size } })).data.features ?? []; } };
+    await Promise.all(Array.from({ length: 6 }, worker));
+    const byStep = STEPS.map(() => []), decades = new Map(); let n = 0;
+    for (const f of all.flat()) {
+      const y = f.attributes.YearBuilt, c = f.centroid; if (!c || !y) continue;
+      let i = STEPS.length - 1; if (y >= 1900) i = STEPS.indexOf(y); else while (i > 0 && STEPS[i] > y) i--;
+      byStep[i].push(c.x, c.y); n++;
+      const d = y < 1900 ? 1890 : Math.floor(y / 10) * 10; decades.set(d, (decades.get(d) ?? 0) + 1);
+    }
+    let run = 0; const sofar = byStep.map((p) => (run += p.length / 2));
+    const best = [...decades].filter(([d]) => d >= 1900).sort((a, b) => b[1] - a[1])[0];
+    return { byStep, sofar, decades, best, n };
+  })().catch((e) => { homes = null; throw e; });
+}
+const recolor = (layer, color, halo) => layer.graphics.forEach((g) => { const sym = g.symbol.clone(); sym.color = color; sym.haloColor = halo; g.symbol = sym; });
+const night = new GraphicsLayer({ title: "Night water", listMode: "hide", visible: false, graphics: [{ geometry: { type: "extent", xmin: -80, ymin: 36, xmax: -73, ymax: 41, spatialReference: { wkid: 4326 } }, symbol: { type: "simple-fill", color: "#061421", outline: null } }] });
+const nightSea = shore("COUNTY <> 'Calvert'", "#0A1E2E", "#0A1E2E", { title: "Night neighbors", visible: false });
+const nightLand = shore("COUNTY = 'Calvert'", "#0D2C42", "#2F7D98", { title: "Night Calvert", visible: false, effect: "drop-shadow(0px, 0px, 14px, #2F7D98)" });
+const nights = [night, nightSea, nightLand];
+nights.forEach((l, i) => map.add(l, i + 2));             // just above the daytime shapes, which stay in place underneath
+const pins = () => featureLayers.filter((l) => ![parcels, land, neighbors, nightSea, nightLand].includes(l)).toArray();
+
+$("grow-open").onclick = async () => {
+  if (growing) return;
+  $("grow-open").disabled = true; busy("Lighting up the county");
+  try {
+    const data = await loadHomes();
+    clearAll(); closeParcel(); growing = true;
+    saved = [parcels, shapes, dots, picked, towns, ...pins()].map((l) => [l, l.visible]); saved.forEach(([l]) => { l.visible = false; });
+    nights.forEach((l) => { l.visible = true; });
+    recolor(townNames, "#DCEBF2", "#071825"); recolor(small, "#A9C5D4", "#071825");
+    $("slide").max = STEPS.length - 1; drawBars(data); $("year").textContent = STEPS[0]; $("built").textContent = "Getting ready"; $("fact").textContent = ""; show("grow"); show("glow"); show("legend", false); show("tools", false);
+    const [x1, y1, x2, y2] = CONFIG.land, cover = Math.min(0.5, ($("grow").offsetHeight + 60) / mapEl.clientHeight);     // leave room for the panel
+    await mapEl.goTo(new Extent({ xmin: x1, ymin: y1 - (y2 - y1) * (cover / (1 - cover)), xmax: x2, ymax: y2, spatialReference: { wkid: 4326 } })).catch(() => {});
+    await Promise.race([reactiveUtils.whenOnce(() => !mapEl.updating), new Promise((ok) => setTimeout(ok, 6000))]);
+    if (!growing) return;
+    extentWatch = reactiveUtils.watch(() => [mapEl.extent, mapEl.view?.width, mapEl.view?.height], () => paint(true));
+    busy(""); step = calm.matches ? STEPS.length - 1 : 0; paint(true); if (!calm.matches) play();
+  } catch (e) { console.error(e); busy("The timeline did not load. Try again.", 5000); }
+  $("grow-open").disabled = false;
+};
+function closeGrowth() {
+  if (!growing) return;
+  growing = false; pause(); extentWatch?.remove(); show("grow", false); show("glow", false); show("tools");
+  saved.forEach(([l, on]) => { l.visible = on; });
+  nights.forEach((l) => { l.visible = false; });
+  recolor(townNames, "#0B3452", "#FFFFFF"); recolor(small, "#0B3452", "#FFFFFF"); show("legend", zoningOn);
+}
+$("grow-x").onclick = closeGrowth;
+
+function drawBars({ decades }) {
+  const n = STEPS.length, max = Math.max(...decades.values()), first = STEPS.indexOf(1900);
+  $("bars").setAttribute("viewBox", `0 0 ${n} 54`);
+  $("bars").innerHTML = [...decades].sort((a, b) => a[0] - b[0]).map(([d, c]) => { const x = d < 1900 ? 0 : first + d - 1900, w = d < 1900 ? first : Math.min(10, n - x), h = Math.max(1.5, (c / max) * 52); return `<rect data-x="${x}" x="${x + 0.25}" y="${54 - h}" width="${w - 0.5}" height="${h}" fill="#FFC24A"></rect>`; }).join("");
+}
+async function paint(all) {
+  if (!growing) return;
+  const data = await homes, c = $("glow"), dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+  if (!growing || !w) return;
+  base ??= document.createElement("canvas");
+  if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = base.width = Math.round(w * dpr); c.height = base.height = Math.round(h * dpr); all = true; }
+  // two known points give the straight-line math from map to screen
+  const e = mapEl.extent, sr = mapEl.spatialReference, p1 = mapEl.toScreen({ type: "point", x: e.xmin, y: e.ymin, spatialReference: sr }), p2 = mapEl.toScreen({ type: "point", x: e.xmax, y: e.ymax, spatialReference: sr });
+  if (!p1 || !p2) return;
+  const sx = (p2.x - p1.x) / (e.xmax - e.xmin), sy = (p2.y - p1.y) / (e.ymax - e.ymin), ox = p1.x - e.xmin * sx, oy = p1.y - e.ymin * sy, zoom = Math.min(3.2, Math.max(1, Math.sqrt(240000 / mapEl.scale)));
+  const dotsAt = (ctx, i, size, color) => { ctx.fillStyle = color; const p = data.byStep[i]; for (let k = 0; k < p.length; k += 2) { const x = p[k] * sx + ox, y = p[k + 1] * sy + oy; if (x > -9 && y > -9 && x < w + 9 && y < h + 9) ctx.fillRect(x - size / 2, y - size / 2, size, size); } };
+  const b = base.getContext("2d"); b.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (all || step < (paint.done ?? -1)) { b.clearRect(0, 0, w, h); paint.done = -1; }
+  b.globalCompositeOperation = "lighter";
+  for (let i = paint.done + 1; i <= step; i++) { dotsAt(b, i, 4.2 * zoom, "rgba(255,150,40,.07)"); dotsAt(b, i, 1.5 * zoom, "rgba(255,185,85,.5)"); }
+  paint.done = step;
+  const g = c.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.drawImage(base, 0, 0);
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalCompositeOperation = "lighter";
+  if (ticker) for (let back = 0; back < 4 && step - back >= 0; back++) dotsAt(g, step - back, (4.6 - back) * zoom, `rgba(255,245,215,${0.6 - back * 0.14})`);
+  g.globalCompositeOperation = "source-over";
+
+  const y = STEPS[step], end = step === STEPS.length - 1;
+  $("year").textContent = y; $("slide").value = step; $("slide").setAttribute("aria-valuetext", `${y}, ${data.sofar[step].toLocaleString("en-US")} buildings`);
+  $("built").textContent = `${data.sofar[step].toLocaleString("en-US")} buildings`;
+  $("fact").textContent = end && data.best ? `The busiest decade was the ${data.best[0]}s, with ${data.best[1].toLocaleString("en-US")}.` : "still standing today";
+  $("bars").querySelectorAll("rect").forEach((el) => { el.style.opacity = Number(el.dataset.x) <= step ? 1 : 0.22; });
+}
+function play() { if (step >= STEPS.length - 1) step = 0; pause(); $("play").innerHTML = "&#10074;&#10074;"; $("play").setAttribute("aria-label", "Pause"); ticker = setInterval(() => { if (step >= STEPS.length - 1) { pause(); return paint(); } step++; paint(); }, 110); paint(true); }
+function pause() { clearInterval(ticker); ticker = null; $("play").innerHTML = "&#9654;"; $("play").setAttribute("aria-label", "Play"); }
+$("play").onclick = () => { if (ticker) { pause(); paint(); } else play(); };
+$("slide").oninput = () => { pause(); step = Number($("slide").value); paint(); };
+setTimeout(() => loadHomes().catch(() => {}), 6000);     // get ready quietly so the button feels instant
+
 /* ---------- click a parcel ---------- */
 let stack = [], at = 0, assistant = null, asking = false;
 const CRIT = { IDA: "Intensely Developed Area (IDA)", LDA: "Limited Development Area (LDA)", "LDA-3": "Limited Development Area (LDA-3)", RCA: "Resource Conservation Area (RCA)", FEDERAL: "Federal land" };
 
 mapEl.addEventListener("arcgisViewClick", async (event) => {
+  if (growing) return;
   try {
-    const point = event.detail.mapPoint, pins = featureLayers.filter((l) => l.geometryType === "point" && l.visible).toArray();
-    const hit = pins.length ? await mapEl.hitTest(event.detail, { include: pins }).catch(() => null) : null;
+    const point = event.detail.mapPoint, targets = featureLayers.filter((l) => l.geometryType === "point" && l.visible).toArray();
+    const hit = targets.length ? await mapEl.hitTest(event.detail, { include: targets }).catch(() => null) : null;
     const place = hit?.results.find((r) => r.type === "graphic");
     if (place) return void await mapEl.openPopup({ features: [place.graphic], location: place.graphic.geometry });
     await mapEl.closePopup().catch(() => {});
