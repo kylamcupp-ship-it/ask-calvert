@@ -103,6 +103,34 @@
   #bars { display: block; width: 100%; height: 54px; margin-top: 10px; } #slide { display: block; width: 100%; height: 26px; margin: 0; accent-color: #FFC24A; cursor: pointer; }
   #grow .foot { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: #BBD3DF; }
 
+  #report { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; background: #5B7688; } #report[hidden] { display: none; }
+  #report-bar { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; padding: 12px 24px; background: #fff; box-shadow: 0 4px 14px rgba(6,24,42,.3); z-index: 1; } #report-bar p { flex: 1 1 260px; font-size: 14px; color: var(--sub); } #report-bar p strong { color: var(--ink); }
+  #report-bar label { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; font-size: 14px; } #report-bar input { width: 20px; height: 20px; accent-color: var(--blue); } #report-bar button:disabled { opacity: .55; }
+  #sheets { flex: 1; overflow: auto; padding: 24px; } 
+  .sheet { width: 816px; height: 1055px; margin: 0 auto 24px; overflow: hidden; background: #fff; color: #0B3452; display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(6,24,42,.35); font-size: 13px; line-height: 1.35; } .sheet * { margin: 0; }
+  .sheet > header { min-height: 60px; height: 60px; flex: none; flex-wrap: nowrap; padding: 0 48px; gap: 12px; } .sheet > header svg { width: 32px; height: 32px; flex: none; } .sheet > header b { font-size: 19px; font-weight: 800; } .sheet > header span { font-size: 14px; color: #CFE3EE; } .sheet > header time { margin-left: auto; font-size: 14px; font-weight: 600; }
+  .sheet > div { flex: 1; min-height: 0; padding: 20px 48px 24px; display: flex; flex-direction: column; gap: 14px; }
+  .sheet h2 { font-size: 32px; line-height: 1.15; font-weight: 800; letter-spacing: -.4px; } .sheet h2.long { font-size: 24px; } .sheet h3 { font-size: 16px; font-weight: 700; }
+  .sheet [contenteditable] { border-radius: 6px; outline: 1px dashed #7F9FB2; outline-offset: 4px; cursor: text; } .sheet [contenteditable]:focus { outline: 2px solid var(--blue); }
+  .sheet .soft { color: #48667A; } .sheet .lead { font-size: 17px; line-height: 1.45; }
+  .sheet .big { display: flex; gap: 12px; } .sheet .big div { flex: 1; padding: 10px 14px; border: 1px solid #B9CCD8; border-radius: 12px; color: #48667A; } .sheet .big strong { display: block; font-size: 26px; line-height: 1.15; font-weight: 800; color: #005E9C; }
+  .sheet .split { flex: 1; min-height: 0; display: flex; gap: 28px; } .sheet figure { position: relative; width: 322px; height: 575px; flex: none; overflow: hidden; border: 1px solid #B9CCD8; border-radius: 12px; background: #CFE7F0; display: flex; align-items: center; justify-content: center; text-align: center; } .sheet figure img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .sheet figcaption { position: absolute; top: 10px; right: 10px; max-width: 130px; padding: 8px 10px; border-radius: 8px; background: #fff; font-size: 12px; text-align: left; display: flex; gap: 7px; } .sheet figcaption i { width: 13px; height: 13px; margin-top: 1px; flex: none; background: #F2A51E; border: 1px solid #965500; }
+  .sheet .side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; } .sheet .donut { width: 124px; height: 124px; margin: 0 auto; } .sheet .key td { padding: 2.5px 0; } .sheet .bars { gap: 5px; } .sheet .bars i { margin-top: 2px; }
+  .sheet .notes { padding: 9px 14px 10px; border: 1px dashed #7F9FB2; border-radius: 12px; } .sheet textarea { display: block; width: 100%; height: 57px; padding: 0; border: 0; resize: none; overflow: hidden; background: none; color: inherit; font: 500 13px/19px Montserrat, Verdana, sans-serif; } .sheet textarea::placeholder { color: #48667A; opacity: 1; }
+  .sheet > div > footer { display: flex; justify-content: space-between; margin-top: auto; padding-top: 9px; border-top: 1px solid #B9CCD8; font-size: 12px; color: #48667A; }
+  .sheet table.rows { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12px; } .sheet table.rows th, .sheet table.rows td { padding: 5px 7px; text-align: left; border-bottom: 1px solid #D3E0E8; overflow-wrap: anywhere; } .sheet table.rows thead th { background: #E4EFF5; border-bottom-color: #7F9FB2; } .sheet table.rows tbody th { font-weight: 600; } .sheet table.rows .r { text-align: right; }
+  .sheet .how { padding: 13px 18px; border-radius: 12px; background: #EDF4F8; } .sheet .how ul { padding: 6px 0 0 18px; line-height: 1.5; } .sheet .how li { padding-top: 3px; } .sheet code { font-size: 11px; overflow-wrap: anywhere; }
+  @page { size: letter; margin: 0; }
+  @media print {
+    .sheet { zoom: 1 !important; }
+    html, body { height: auto !important; overflow: visible !important; display: block !important; background: #fff; }
+    body.reporting > *:not(#report) { display: none !important; }
+    #report { position: static; display: block; background: none; } #report-bar { display: none; } #sheets { overflow: visible !important; padding: 0 !important; }
+    .sheet { margin: 0; box-shadow: none; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; } .sheet:not(:last-child) { break-after: page; }
+    .sheet [contenteditable] { outline: none !important; caret-color: transparent; } .sheet .notes.empty { display: none; } .sheet .notes { border-style: solid; border-color: #B9CCD8; }
+  }
+
   dialog { width: min(620px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: 20px; color: var(--ink); box-shadow: 0 24px 60px rgba(0,0,0,.4); overflow: auto; }
   dialog::backdrop { background: rgba(6,24,42,.7); }
   .hero { background: var(--navy); color: #fff; padding: 24px 28px; } .hero h2 { font-size: 26px; font-weight: 800; line-height: 1.2; } .hero p { color: #CFE3EE; padding-top: 6px; }
@@ -115,6 +143,7 @@
     main { flex-direction: column-reverse; }
     #chat { width: auto; height: 48%; border: 0; border-top: 1px solid var(--line); }
     #grow .row { gap: 10px; } #year { font-size: 32px; min-width: 88px; } #fact { display: none; }
+    #sheets { padding: 12px; } .sheet { zoom: .44; }
     .panel { top: auto; bottom: 12px; right: 12px; max-height: 80%; max-width: calc(100% - 24px); }
   }
 </style>
@@ -157,7 +186,8 @@
       <div class="scroll" id="view-charts" role="tabpanel" aria-labelledby="tab-charts"><div id="charts"></div></div>
       <div class="scroll" id="view-list" role="tabpanel" aria-labelledby="tab-list" hidden><ul id="list"></ul><span class="note" id="shown"></span></div>
       <div class="stack">
-        <button type="button" class="btn solid" id="export"></button>
+        <button type="button" class="btn solid" id="report-open"></button>
+        <button type="button" class="btn" id="export"></button>
         <div class="two"><button type="button" class="btn" id="select-all"></button><button type="button" class="btn" id="clear">Clear</button></div>
       </div>
     </aside>
@@ -172,6 +202,13 @@
     <div id="busy" role="status" hidden></div>
   </section>
 </main>
+
+<section id="report" role="dialog" aria-modal="true" aria-label="Report preview" hidden>
+  <div id="report-bar"><p><strong>Your report is ready to check.</strong> Click the title or notes to edit them. To save a PDF, choose Print, then Save as PDF.</p>
+    <label><input type="checkbox" id="report-details" checked>Include the details page</label>
+    <button type="button" class="btn solid" id="report-print">Print or save as PDF</button><button type="button" class="btn" id="report-x">Close</button></div>
+  <div id="sheets"></div>
+</section>
 
 <dialog id="splash" aria-labelledby="splash-title">
   <div class="hero"><h2 id="splash-title">Ask Calvert</h2><p>This is a demonstration, not an official Calvert County application.</p><div class="hero-icons" id="hero-icons" aria-hidden="true"></div></div>
@@ -257,7 +294,7 @@ const map = mapEl.map;
 const parcels = map.allLayers.find((l) => l.id === CONFIG.parcelLayerId) ?? map.allLayers.find((l) => l.type === "feature" && /parcel/i.test(l.title ?? ""));
 if (!parcels) { busy("The parcel layer was not found in the web map."); throw new Error("Parcel layer not found"); }
 await parcels.load();
-const OID = parcels.objectIdField;
+const OID = parcels.objectIdField, PARCELS_URL = `${String(parcels.url).replace(/\/\d+$/, "")}/${parcels.layerId}`;
 const outFields = parcels.fields.map((f) => f.name).filter((n) => !/^shape/i.test(n));
 
 map.allLayers.forEach((l) => { if (CONFIG.hideLayers.some((t) => (l.title ?? "").includes(t))) l.visible = false; });
@@ -331,7 +368,7 @@ await mapEl.goTo(home, { animate: false }).catch(() => {});
 const DIM = "grayscale(100%) brightness(150%) opacity(30%)";
 const GOLD = { type: "simple-fill", color: [242, 165, 30, 0.85], outline: { color: "#7A3E00", width: 1.2 } };
 const GOLD_ON = { type: "simple-fill", color: [255, 201, 60, 0.95], outline: { color: "#005E9C", width: 3 } };
-let ids = [], rows = [], selected = new Set(), run = 0;
+let ids = [], rows = [], selected = new Set(), run = 0, lastQuestion = "", answered = null;
 
 const featureLayers = map.allLayers.filter((l) => l.type === "feature");
 featureLayers.forEach((l) => reactiveUtils.watch(() => l.featureEffect, (fx) => {
@@ -389,6 +426,7 @@ async function showResults(filter) {
   }
   const stats = big ? await groupStats(q).catch((e) => { console.error(e); return null; }) : groupLocal(feats);
   if (me !== run) return;
+  answered = { filter, q, stats, question: askedText() };
   closeParcel(); drawList(); drawCharts(stats); setTab("charts"); show("results"); mapEl.padding = { right: 340 }; busy("");
   if (big) {
     const { extent } = await parcels.queryExtent(q).catch(() => ({}));
@@ -412,6 +450,7 @@ function drawList() {
 function syncSelection() {
   const n = selected.size, all = n === ids.length;
   $("export").textContent = `Export ${n ? `${n.toLocaleString("en-US")} selected` : `all ${ids.length.toLocaleString("en-US")}`} to CSV`;
+  $("report-open").textContent = n && !all ? `Create report for ${n.toLocaleString("en-US")} selected` : "Create report";
   $("select-all").textContent = all ? "Select none" : "Select all";
   $("list").querySelectorAll("input").forEach((c) => { c.checked = selected.has(Number(c.dataset.id)); });
   shapes.graphics.forEach((g) => { g.symbol = selected.has(g.attributes.id) ? GOLD_ON : GOLD; });
@@ -435,6 +474,160 @@ $("export").onclick = async () => {
   $("export").disabled = false;
 };
 
+/* ---------- report: a printable page or two from the current results ---------- */
+const PRINT_URL = "https://utility.arcgisonline.com/arcgis/rest/services/Utilities/PrintingTools/GPServer/Export%20Web%20Map%20Task/execute";
+const MERC = { wkid: 102100 }, SHAPE = 0.56;             // width divided by height of the map on the page
+const merc = (x, y) => [x * 111319.490793, Math.log(Math.tan(Math.PI / 4 + (y * Math.PI) / 360)) * 6378137];
+const FIELD_NOTES = {
+  InFloodZone: "In a flood zone means some part of the parcel is in a FEMA high risk flood zone (A or V).",
+  InCriticalArea: "The Critical Area is land near the Chesapeake Bay and its tidal waters. Yes means part of the parcel is in it.",
+  InLandPreservation: "Land preservation means the parcel is in a county or state preservation program.",
+  Zoning: "Zoning is the district that covers most of the parcel. It does not cover Chesapeake Beach or North Beach.",
+  LandUse: "Land use comes from state tax records. It is not the same as zoning.",
+  YearBuilt: "Year built is for the main building. A blank year can mean no building or that the year is unknown.",
+  TotalValue: "Appraised value comes from state tax records. It is not a sale price."
+};
+
+function plainFilter(where) {                            // turns the filter into plain English, or null when it is too unusual
+  let s = String(where ?? "").trim(); if (!s || /^\(*\s*1\s*=\s*1\s*\)*$/.test(s)) return "All parcels";
+  const held = [], hold = (v) => `\u0001${held.push(v) - 1}\u0002`;
+  const alias = Object.fromEntries(parcels.fields.map((f) => [f.name.toLowerCase(), f.alias || f.name]));
+  const F = `\\b(${parcels.fields.map((f) => f.name).join("|")})\\b`, V = "(\u0001\\d+\u0002|-?[\\d.]+)";
+  const val = (v, f) => v.startsWith("\u0001") ? v : hold(/^totalvalue$/i.test(f) ? "$" + Number(v).toLocaleString("en-US") : /^yearbuilt$/i.test(f) ? v : Number(v).toLocaleString("en-US"));
+  const name = (f) => hold(alias[f.toLowerCase()]);
+  s = s.replace(/'((?:[^']|'')*)'/g, (m, v) => hold(v.replace(/''/g, "'"))).replace(/\b(?:UPPER|LOWER|TRIM)\s*\(\s*(\w+|\u0001\d+\u0002)\s*\)/gi, "$1");
+  const sub = (re, fn) => { s = s.replace(new RegExp(re, "gi"), (...m) => fn(...m)); };
+  const list = (v, f) => { const all = v.split(",").map((x) => val(x.trim(), f)); return all.length > 1 ? `${all.slice(0, -1).join(", ")} \u0003 ${all.at(-1)}` : all[0]; };
+  sub(`${F}\\s+IS\\s+NOT\\s+NULL`, (m, f) => `${name(f)} is listed`); sub(`${F}\\s+IS\\s+NULL`, (m, f) => `${name(f)} is blank`);
+  sub(`${F}\\s+(NOT\\s+)?LIKE\\s+${V}`, (m, f, no, v) => `${name(f)} ${no ? "does not contain" : "contains"} ${hold(held[Number(v.slice(1, -1))]?.replace(/^%|%$/g, ""))}`);
+  sub(`${F}\\s+(NOT\\s+)?IN\\s*\\(([^()]+)\\)`, (m, f, no, v) => `${name(f)} is ${no ? "not " : ""}${list(v, f)}`);
+  sub(`${F}\\s+BETWEEN\\s+${V}\\s+AND\\s+${V}`, (m, f, a, b) => `${name(f)} is between ${val(a, f)} \u0004 ${val(b, f)}`);
+  sub(`${F}\\s*(<>|!=|>=|<=|=|>|<)\\s*${V}`, (m, f, op, v) => {
+    const year = /^yearbuilt$/i.test(f), x = val(v, f);
+    return `${name(f)} is ` + ({ "=": x, "<>": `not ${x}`, "!=": `not ${x}`, ">=": year ? `${x} or later` : `at least ${x}`, "<=": year ? `${x} or earlier` : `at most ${x}`, ">": year ? `after ${x}` : `more than ${x}`, "<": year ? `before ${x}` : `less than ${x}` })[op];
+  });
+  const left = s.replace(/\u0001\d+\u0002/g, "").replace(/\b(is|not|listed|blank|contains|does|contain|between|or|later|earlier|at|least|most|more|than|less|after|before|and)\b|[\u0003\u0004(),\s]/gi, "");
+  if (left) return null;
+  s = s.replace(/\s+AND\s+/gi, ", and ").replace(/\s+OR\s+/gi, ", or ").replace(/\u0003/g, "or").replace(/\u0004/g, "and");
+  if (!/\bor\b/i.test(s)) s = s.replace(/[()]/g, "");
+  for (let i = 0; i < 4; i++) s = s.replace(/\u0001(\d+)\u0002/g, (m, n) => held[n]);
+  return s.replace(/\s+/g, " ").trim();
+}
+
+async function mapPicture(want, feats, where) {          // Esri's free print service draws the map; a picture of the screen is the backup
+  try {
+    const eq = parcels.createQuery(); Object.assign(eq, { where: where ?? "1=1", returnGeometry: false, outSpatialReference: MERC }); if (!where) eq.objectIds = want;
+    const { extent } = await parcels.queryExtent(eq);
+    const [x1, y1] = merc(CONFIG.land[0], CONFIG.land[1]), [x2, y2] = merc(CONFIG.land[2], CONFIG.land[3]);
+    let cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, h = Math.max((y2 - y1) * 1.05, ((x2 - x1) * 1.05) / SHAPE); const full = h;
+    const need = Math.max(3500, extent.height * 1.35, (extent.width * 1.35) / SHAPE), near = need < full * 0.55;
+    if (near) { h = need; cx = (extent.xmin + extent.xmax) / 2; cy = (extent.ymin + extent.ymax) / 2; }
+    const w = h * SHAPE, frame = { xmin: cx - w / 2, ymin: cy - h / 2, xmax: cx + w / 2, ymax: cy + h / 2, spatialReference: MERC };
+    const poly = (color, line, width) => ({ renderer: { type: "simple", symbol: { type: "esriSFS", style: "esriSFSSolid", color, outline: { type: "esriSLS", style: "esriSLSSolid", color: line, width } } } });
+    const service = (id, url, definitionExpression, drawingInfo) => ({ id, url, layerDefinition: { definitionExpression, drawingInfo } });
+    const points = (id, features, renderer) => ({ id, featureCollection: { layers: [{ layerDefinition: { name: id, geometryType: "esriGeometryPoint", ...(renderer ? { drawingInfo: { renderer } } : {}) }, featureSet: { geometryType: "esriGeometryPoint", features } }] } });
+    const layers = near ? [] : [service("neighbors", CONFIG.shoreline, "COUNTY<>'Calvert'", poly([228, 236, 236, 255], [228, 236, 236, 255], 0.5)), service("calvert", CONFIG.shoreline, "COUNTY='Calvert'", poly([246, 248, 243, 255], [93, 157, 182, 255], 0.8))];
+    layers.push(service("parcels", `${PARCELS_URL}`, where ?? `${OID} IN (${want.join(",")})`, poly([242, 165, 30, near ? 225 : 255], [150, 85, 0, 255], near ? 0.8 : 0.3)));
+    if (h > 15000 && feats.length === want.length) {     // small parcels would vanish at this size, so mark them
+      const at = feats.filter((f) => f.geometry?.extent && !(f.attributes.Acres > 15)).map((f) => { const c = f.geometry.extent.center, [x, y] = f.geometry.spatialReference?.isGeographic ? merc(c.x, c.y) : [c.x, c.y]; return { geometry: { x: Math.round(x), y: Math.round(y), spatialReference: MERC }, attributes: {} }; });
+      if (at.length) layers.push(points("small", at, { type: "simple", symbol: { type: "esriSMS", style: "esriSMSCircle", size: 4, color: [242, 165, 30, 255], outline: { type: "esriSLS", style: "esriSLSSolid", color: [122, 62, 0, 255], width: 0.5 } } }));
+    }
+    if (near) layers.push({ id: "names", url: "https://services.arcgisonline.com/arcgis/rest/services/Canvas/World_Light_Gray_Reference/MapServer" });
+    else layers.push(points("towns", TOWNS.map(([text, lon, lat]) => { let [x, y] = merc(lon, lat); const unit = w / 320, long = text.length * 6.6 * unit; x = Math.min(frame.xmax - long - 6 * unit, Math.max(frame.xmin + 6 * unit, x - long / 2)); return { geometry: { x: Math.round(x), y: Math.round(y), spatialReference: MERC }, attributes: {}, symbol: { type: "esriTS", text, color: [11, 52, 82, 255], haloColor: [255, 255, 255, 255], haloSize: 1.5, horizontalAlignment: "left", font: { family: "Arial", size: 7.5, weight: "bold" } } }; })));
+    const webMap = { mapOptions: { extent: frame, background: { color: [207, 231, 240, 255] } }, operationalLayers: layers, exportOptions: { outputSize: [Math.round(1600 * SHAPE), 1600], dpi: 264 } };
+    if (near) webMap.baseMap = { title: "Light gray", baseMapLayers: [{ url: "https://services.arcgisonline.com/arcgis/rest/services/Canvas/World_Light_Gray_Base/MapServer" }] };
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 40000);
+    const answer = await fetch(PRINT_URL, { method: "POST", signal: stop.signal, body: new URLSearchParams({ f: "json", Format: "PNG32", Layout_Template: "MAP_ONLY", Web_Map_as_JSON: JSON.stringify(webMap) }) }).then((x) => x.json()).finally(() => clearTimeout(timer));
+    const url = answer.results?.[0]?.value?.url; if (!url) throw new Error(JSON.stringify(answer.error ?? answer).slice(0, 300));
+    const img = new Image(); img.src = url.replace(/^http:/, "https:"); await img.decode(); return img;
+  } catch (e) {
+    console.warn("The print service did not answer, using a picture of the screen", e);
+    const shot = await mapEl.takeScreenshot({ width: Math.round(1600 * SHAPE), height: 1600 }), img = new Image(); img.src = shot.dataUrl; await img.decode(); return img;
+  }
+}
+
+const askedText = () => {                                 // the last thing typed in the chat
+  let said = ""; try { said = assistant?.messages?.toArray?.().filter((m) => m.role === "user").at(-1)?.content ?? ""; } catch { /* fall back below */ }
+  return String(said || lastQuestion).replace(/ \(This question is about the parcel where .*$/s, "").trim();
+};
+const reportTitle = (question) => { const t = question.replace(/[?.!\s]+$/, "").replace(/^(please\s+)?(can you\s+)?(show|give|find|get|list|highlight|map)(\s+me)?(\s+all)?(\s+(of\s+)?the)?\s+/i, ""); return t ? t[0].toUpperCase() + t.slice(1) : "Parcel report"; };
+let sheetRun = 0;
+async function createReport() {
+  if (!answered || !ids.length) return;
+  const me = ++sheetRun, { filter, q, question } = answered, picked = selected.size > 0 && selected.size < ids.length, want = picked ? [...selected] : ids, n = want.length;
+  $("report-open").disabled = true; busy("Putting your report together");
+  try {
+    let feats = rows, stats = answered.stats, top, richest;
+    if (picked) { feats = await fetchByIds(want, { returnGeometry: true, outSpatialReference: mapEl.spatialReference }); stats = groupLocal(feats); }
+    stats ??= await groupStats(q);
+    if (feats.length === n) {
+      top = [...feats].sort((a, b) => (b.attributes.Acres ?? -1) - (a.attributes.Acres ?? -1)).slice(0, 15);
+      richest = feats.reduce((m, f) => ((f.attributes.TotalValue ?? 0) > (m?.attributes.TotalValue ?? 0) ? f : m), null);
+    } else {
+      const first = async (field, count) => { const t = q.clone(); Object.assign(t, { where: `(${q.where}) AND ${field} IS NOT NULL`, outFields, returnGeometry: false, orderByFields: [`${field} DESC`], num: count }); return (await parcels.queryFeatures(t)).features; };
+      [top, [richest]] = await Promise.all([first("Acres", 15), first("TotalValue", 1)]);
+    }
+    const everyone = parcels.createQuery(); everyone.where = "1=1"; const county = await parcels.queryFeatureCount(everyone);
+    if (me !== sheetRun) return;
+
+    const { zoning, bars } = chartParts(stats, n), N = n.toLocaleString("en-US"), share = (n / county) * 100, lead = [...stats.use].sort((a, b) => b.n - a.n)[0];
+    const part = n === county ? "every parcel in the county" : share < 1 ? "less than 1% of the county's parcels" : `about ${Math.round(share)}% of the county's parcels`;
+    const useText = lead && n > 1 ? (lead.n === n ? `All are ${esc(lead.name.toLowerCase())}.` : lead.n / n > 0.5 ? `Most are ${esc(lead.name.toLowerCase())} (${pct(lead.n, n)}).` : `The most common land use is ${esc(lead.name.toLowerCase())} (${pct(lead.n, n)}).`) : "";
+    const acres = num(stats.acres, stats.acres < 100 ? 1 : 0), value = stats.valued ? money(stats.value) : "Not listed";
+    const today = new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+    const where = String(filter.where ?? "").trim(), area = !!filter.geometry, simple = plainFilter(where), used = Object.keys(FIELD_NOTES).filter((f) => new RegExp(`\\b${f}\\b`, "i").test(where));
+    const how = [];
+    if (picked) how.push(`<strong>Hand picked:</strong> staff chose these ${N} from ${ids.length.toLocaleString("en-US")} results.`);
+    if (simple && !(area && simple === "All parcels")) how.push(`<strong>Filter used:</strong> ${esc(simple)}.`);
+    if (!simple) how.push("<strong>Check this one:</strong> the filter is too unusual to put in plain words, so ask GIS staff to look at it.");
+    if (area) how.push("<strong>Location used:</strong> only parcels in or near the place in the question.");
+    if (filter.objectIds?.length) how.push("<strong>Chosen by the chat:</strong> it picked these exact parcels instead of using a filter.");
+    how.push(...used.slice(0, 3).map((f) => esc(FIELD_NOTES[f])));
+    how.push("Acres and value are for whole parcels.");
+    const rich = richest?.attributes; if (rich && n >= 10 && rich.TotalValue / stats.value >= 0.1) how.push(`<strong>One parcel stands out:</strong> ${rich.Address ? esc(proper(rich.Address)) : "one with no address"} is ${money(rich.TotalValue)}, about ${pct(rich.TotalValue, stats.value)} of the total value.`);
+    if (stats.valued < n) how.push(`<strong>Missing values:</strong> ${(n - stats.valued).toLocaleString("en-US")} of these have no appraised value, so they are not in the total.`);
+    if (where && !/^1\s*=\s*1$/.test(where)) how.push(`<span class="soft">Exact filter, for GIS staff:</span> <code>${esc(where.length > 260 ? where.slice(0, 260) + " ..." : where)}</code>`);
+
+    const head = `<header>${document.querySelector("body > header svg").outerHTML}<b>Ask Calvert</b><span>Parcel report</span><time>${today}</time></header>`;
+    const foot = (p) => `<footer><span>Demo data only. Not for official use.</span><span data-page="${p}"></span></footer>`;
+    const title = reportTitle(question);
+    $("sheets").innerHTML = `<article class="sheet">${head}<div>
+      <div><h2 contenteditable="plaintext-only" role="textbox" aria-label="Report title" spellcheck="true">${esc(title)}</h2>${question ? `<p class="soft" style="padding-top:7px">Question asked: "${esc(question.length > 150 ? question.slice(0, 150) + "..." : question)}"</p>` : ""}</div>
+      <p class="lead"><strong>${N} parcel${n === 1 ? " matches" : "s match"}, ${part}.</strong> ${useText}</p>
+      <div class="big"><div><strong>${N}</strong>Parcel${n === 1 ? "" : "s"}</div><div><strong>${acres}</strong>Total acres</div><div><strong>${value}</strong>Total appraised value</div></div>
+      <div class="split"><figure><p id="map-wait" class="soft">Drawing the map</p></figure><div class="side"><h3>By zoning district</h3>${zoning}<h3>By land use</h3><div class="bars">${bars}</div></div></div>
+      <section class="notes empty"><h3>Staff notes</h3><textarea maxlength="280" aria-label="Staff notes" placeholder="Add context here, or leave it blank and this box will not print."></textarea></section>${foot(1)}</div></article>
+    <article class="sheet" id="details">${head}<div>
+      <div><h2 class="long">The details</h2><p style="font-size:14px;padding-top:5px">${n > top.length ? `The ${top.length} largest parcels, out of ${N}. For the full list, use Export to CSV in the app.` : n === 1 ? "The parcel in this report." : `All ${N} parcels in this report, largest first.`}</p></div>
+      <table class="rows"><thead><tr><th scope="col" style="width:26%">Address</th><th scope="col" style="width:20%">Land use</th><th scope="col" style="width:18%">Zoning</th><th scope="col" class="r" style="width:11%">Acres</th><th scope="col" class="r" style="width:11%">Year built</th><th scope="col" class="r" style="width:14%">Value</th></tr></thead><tbody>${top.map(({ attributes: a }) => `<tr><th scope="row">${a.Address ? esc(proper(a.Address)) : "No address on file"}</th><td>${esc(a.LandUse ?? "Not listed")}</td><td>${esc((a.Zoning ?? "Not listed").replace(/ District$/, ""))}</td><td class="r">${num(a.Acres, 1)}</td><td class="r">${a.YearBuilt ?? "Not listed"}</td><td class="r">${a.TotalValue == null ? "Not listed" : "$" + a.TotalValue.toLocaleString("en-US")}</td></tr>`).join("")}</tbody></table>
+      <section class="how"><h3>How this was answered</h3><ul>${how.map((x) => `<li>${x}</li>`).join("")}</ul></section>
+      <p class="soft" style="font-size:12px">Source: public parcel, zoning, and environmental data from Calvert County and the State of Maryland. Numbers come straight from the data and are not written by AI.</p>${foot(2)}</div></article>`;
+    const svg = $("sheets").querySelector(".donut"); if (svg) { svg.querySelector(".n").textContent = N; svg.querySelector(".t").textContent = "parcels"; }
+    const h = $("sheets").querySelector("[contenteditable]"), fit = () => h.classList.toggle("long", h.textContent.length > 36); fit();
+    h.addEventListener("beforeinput", (e) => { if (/Paragraph|LineBreak/.test(e.inputType) || (e.inputType.startsWith("insert") && h.textContent.length - String(getSelection()).length + (e.data?.length ?? 0) > 100)) e.preventDefault(); });
+    h.addEventListener("paste", (e) => { e.preventDefault(); const t = e.clipboardData.getData("text").replace(/\s+/g, " "); document.execCommand("insertText", false, t.slice(0, Math.max(0, 100 - h.textContent.length))); });
+    h.addEventListener("input", fit);
+    const notes = $("sheets").querySelector("textarea"); notes.oninput = () => { while (notes.scrollHeight > 58 && notes.value) notes.value = notes.value.slice(0, -1); notes.parentElement.classList.toggle("empty", !notes.value.trim()); };
+    $("report-details").checked = true; details(); $("report-print").disabled = true; $("report-print").textContent = "Drawing the map";
+    for (const el of document.querySelectorAll("body > header, body > main")) el.inert = true;
+    document.body.classList.add("reporting"); show("report"); $("sheets").scrollTop = 0; busy(""); $("report-x").focus();
+
+    const usable = where && !/^1\s*=\s*1$/.test(where) && !picked && !area && !filter.objectIds?.length ? where : n === county ? "1=1" : null;
+    const img = await mapPicture(want, feats, usable).catch((e) => { console.error(e); return null; });
+    if (me !== sheetRun) return;
+    const fig = $("sheets").querySelector("figure");
+    if (img) { img.alt = `Map of Calvert County with the ${N} matching parcel${n === 1 ? "" : "s"} in gold`; fig.replaceChildren(img); fig.insertAdjacentHTML("beforeend", "<figcaption><i></i>Parcels in this report</figcaption>"); }
+    else $("map-wait").textContent = "The map did not load. Close the report and try again.";
+    $("report-print").disabled = false; $("report-print").textContent = "Print or save as PDF";
+  } catch (e) { console.error(e); busy("The report did not finish. Try again.", 5000); }
+  finally { $("report-open").disabled = false; }
+}
+function details() { const on = $("report-details").checked; show("details", on); $("sheets").querySelectorAll("[data-page]").forEach((p) => { p.textContent = `Page ${p.dataset.page} of ${on ? 2 : 1}`; }); }
+function closeReport() { if ($("report").hidden) return; sheetRun++; show("report", false); document.body.classList.remove("reporting"); for (const el of document.querySelectorAll("body > header, body > main")) el.inert = false; $("report-open").focus(); }
+$("report-open").onclick = createReport; $("report-x").onclick = closeReport; $("report-details").onchange = details;
+$("report").addEventListener("keydown", (e) => { if (e.key === "Escape") closeReport(); });
+$("report-print").onclick = () => { const was = document.title; document.title = $("sheets").querySelector("[contenteditable]").textContent.trim() || "Parcel report"; addEventListener("afterprint", () => { document.title = was; }, { once: true }); print(); };
+
 /* ---------- charts for the current results ---------- */
 // each zoning district keeps its own color, whatever the question
 const ZONE_COLORS = { "Rural Community District": "#257DE0", "Residential District": "#F47230", "Waterfront Community District": "#00B894", "Town Center": "#F2A600", "Rural Neighborhood District": "#EE7FAC", "Farm and Forest District": "#008A17", "Marine Commercial": "#6A4CE2", "Light Industrial": "#EC4647", "No county zoning": "#8496A1" };
@@ -456,11 +649,7 @@ async function groupStats(q) {
   const [zoning, use] = await Promise.all([ask("Zoning"), ask("LandUse")]), sum = (k) => zoning.reduce((t, z) => t + z[k], 0);
   return { zoning, use, acres: sum("acres"), value: sum("value"), valued: sum("valued") };
 }
-function drawCharts(stats) {
-  if (!stats) { $("totals").innerHTML = ""; $("charts").innerHTML = `<p class="note">The charts did not load. The list still works.</p>`; return; }
-  const total = ids.length, tile = (v, t) => `<div class="tile"><strong>${v}</strong>${t}</div>`;
-  $("totals").innerHTML = tile(num(stats.acres, stats.acres < 100 ? 1 : 0), "Total acres") + tile(stats.valued ? money(stats.value / stats.valued) : "Not listed", "Average value") + tile(stats.valued ? money(stats.value) : "Not listed", "Total value");
-
+function chartParts(stats, total) {
   // zoning donut: the five largest, the rest together
   const top = [...stats.zoning].sort((a, b) => b.n - a.n), keep = top.length > 6 ? top.slice(0, 5) : top, rest = top.slice(keep.length);
   const slices = keep.map((z) => ({ ...z, color: ZONE_COLORS[z.name] ?? OTHER })).sort((a, b) => ZONE_ORDER.indexOf(a.name) - ZONE_ORDER.indexOf(b.name));
@@ -478,6 +667,14 @@ function drawCharts(stats) {
   if (more) shown.push({ name: "All other uses", n: more });
   const max = Math.max(...shown.map((u) => u.n));
   const bars = shown.map((u) => `<div style="display:block"><div><span>${esc(u.name)}</span><b>${u.n.toLocaleString("en-US")}</b></div><i style="width:${(u.n / max) * 100}%"></i></div>`).join("");
+  return { slices, zoning, bars };
+}
+function drawCharts(stats) {
+  if (!stats) { $("totals").innerHTML = ""; $("charts").innerHTML = `<p class="note">The charts did not load. The list still works.</p>`; return; }
+  const total = ids.length, tile = (v, t) => `<div class="tile"><strong>${v}</strong>${t}</div>`;
+  $("totals").innerHTML = tile(num(stats.acres, stats.acres < 100 ? 1 : 0), "Total acres") + tile(stats.valued ? money(stats.value / stats.valued) : "Not listed", "Average value") + tile(stats.valued ? money(stats.value) : "Not listed", "Total value");
+
+  const { slices, zoning, bars } = chartParts(stats, total);
   $("charts").innerHTML = `<h3>By zoning district</h3>${zoning}<h3>By land use</h3><div class="bars">${bars}</div>`;
 
   const svg = $("charts").querySelector("svg"); if (!svg) return;
@@ -505,7 +702,7 @@ function loadHomes() {                                   // one dot per parcel w
     const where = `YearBuilt > 0 AND YearBuilt <= ${LAST}`, q = parcels.createQuery(); q.where = where;
     const count = await parcels.queryFeatureCount(q), size = 2000, pages = Math.ceil(count / size), all = Array.from({ length: pages });
     let next = 0;
-    const worker = async () => { while (next < pages) { const p = next++; all[p] = (await esriRequest(`${parcels.url}/${parcels.layerId}/query`, { query: { f: "json", where, outFields: "YearBuilt", returnGeometry: false, returnCentroid: true, outSR: mapEl.spatialReference.wkid, orderByFields: OID, resultOffset: p * size, resultRecordCount: size } })).data.features ?? []; } };
+    const worker = async () => { while (next < pages) { const p = next++; all[p] = (await esriRequest(`${PARCELS_URL}/query`, { query: { f: "json", where, outFields: "YearBuilt", returnGeometry: false, returnCentroid: true, outSR: mapEl.spatialReference.wkid, orderByFields: OID, resultOffset: p * size, resultRecordCount: size } })).data.features ?? []; } };
     await Promise.all(Array.from({ length: 6 }, worker));
     const byStep = STEPS.map(() => []), decades = new Map(); let n = 0;
     for (const f of all.flat()) {
@@ -650,6 +847,7 @@ $("parcel").addEventListener("submit", (e) => { e.preventDefault(); askParcel($(
 async function askParcel(question) {
   question = question.trim(); if (!question || !assistant || asking || !stack.length) return;
   const a = stack[at].attributes; asking = true; $("q").value = "";
+  lastQuestion = question;
   try { await assistant.submitMessage(`${question} (This question is about the parcel where ${OID} = ${a[OID]}${a.Address ? ` and Address = '${a.Address}'` : ""}.)`); }
   catch (e) { console.error(e); busy("The chat could not take that question. Try again.", 4000); }
   asking = false;
@@ -662,6 +860,7 @@ async function startChat() {
   const el = document.createElement("arcgis-assistant");
   for (const agent of ["navigation", "data-exploration", "help"]) el.append(document.createElement(`arcgis-assistant-${agent}-agent`));
   Object.assign(el, { referenceElement: mapEl, entryMessage: "Hi! Ask me about parcels, zoning, flood zones, and more. Not sure where to start? Try a question here.", suggestedPrompts: CONFIG.samples, copyEnabled: true, logEnabled: true });
+  el.addEventListener("arcgisSubmit", (e) => { if (typeof e.detail === "string" && e.detail.trim()) lastQuestion = e.detail.trim(); });
   el.addEventListener("arcgisError", (e) => console.error("Assistant:", e.detail));
   $("chat").replaceChildren(el);
   assistant = el; show("signout"); if (stack.length) drawParcel();
