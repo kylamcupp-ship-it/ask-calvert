@@ -285,13 +285,25 @@ $("zoning").onclick = () => {
 };
 
 /* ---------- mask: neighbors go quiet, Calvert lifts off the water ---------- */
-const shore = (where, color, line, extra) => new FeatureLayer({
-  url: CONFIG.shoreline, definitionExpression: where, outFields: ["OBJECTID"], listMode: "hide", legendEnabled: false, popupEnabled: false,
-  renderer: { type: "simple", symbol: { type: "simple-fill", color, outline: { color: line, width: 1 } } }, ...extra
-});
-const neighbors = shore("COUNTY <> 'Calvert'", "#E4ECEC", "#E4ECEC", { title: "Neighbor mask" });
-const land = shore("COUNTY = 'Calvert'", "#F6F8F3", "#5D9DB6", { title: "Calvert land", maxScale: CONFIG.streetScale, effect: "drop-shadow(0px, 0px, 14px, #4F9DBB) drop-shadow(0px, 5px, 8px, rgba(11, 52, 82, 0.35))" });
-map.add(neighbors, 0); map.add(land, 1);
+// These must be graphics, not feature layers. The chat compares the number of feature layers with the
+// web map's embeddings, and any extra one stops it with "Layer count mismatch".
+const shore = (title, color, line, extra) => Object.assign(new GraphicsLayer({ title, listMode: "hide", ...extra }), { look: { type: "simple-fill", color, outline: { color: line, width: 1 } } });
+const neighbors = shore("Neighbor mask", "#E4ECEC", "#E4ECEC");
+const land = shore("Calvert land", "#F6F8F3", "#5D9DB6", { maxScale: CONFIG.streetScale, effect: "drop-shadow(0px, 0px, 14px, #4F9DBB) drop-shadow(0px, 5px, 8px, rgba(11, 52, 82, 0.35))" });
+const night = new GraphicsLayer({ title: "Night water", listMode: "hide", visible: false, graphics: [{ geometry: { type: "extent", xmin: -80, ymin: 36, xmax: -73, ymax: 41, spatialReference: { wkid: 4326 } }, symbol: { type: "simple-fill", color: "#061421", outline: null } }] });
+const nightSea = shore("Night neighbors", "#0A1E2E", "#0A1E2E", { visible: false });
+const nightLand = shore("Night Calvert", "#0D2C42", "#2F7D98", { visible: false, effect: "drop-shadow(0px, 0px, 14px, #2F7D98)" });
+const nights = [night, nightSea, nightLand];
+[neighbors, land, ...nights].forEach((l, i) => map.add(l, i));
+(async () => {
+  const source = new FeatureLayer({ url: CONFIG.shoreline }), sr = mapEl.spatialReference;      // only asked for shapes, never added to the map
+  const draw = async (where, meters, layers) => {
+    const q = source.createQuery(); Object.assign(q, { where, outFields: ["OBJECTID"], returnGeometry: true, outSpatialReference: sr, maxAllowableOffset: sr.isGeographic ? meters / 111000 : meters });
+    const { features } = await source.queryFeatures(q);
+    for (const l of layers) l.addMany(features.map((f) => new Graphic({ geometry: f.geometry, symbol: l.look })));
+  };
+  await Promise.all([draw("COUNTY = 'Calvert'", 8, [land, nightLand]), draw("COUNTY <> 'Calvert'", 25, [neighbors, nightSea])]);
+})().catch((e) => console.error("The county mask did not load", e));
 map.basemap?.referenceLayers.forEach((l) => { l.minScale = CONFIG.streetScale; });       // basemap labels only when zoomed in
 mapEl.constraints = { minScale: 900000, geometry: new Extent({ xmin: -77.0, ymin: 38.1, xmax: -76.1, ymax: 38.95, spatialReference: { wkid: 4326 } }) };
 
@@ -508,12 +520,7 @@ function loadHomes() {                                   // one dot per parcel w
   })().catch((e) => { homes = null; throw e; });
 }
 const recolor = (layer, color, halo) => layer.graphics.forEach((g) => { const sym = g.symbol.clone(); sym.color = color; sym.haloColor = halo; g.symbol = sym; });
-const night = new GraphicsLayer({ title: "Night water", listMode: "hide", visible: false, graphics: [{ geometry: { type: "extent", xmin: -80, ymin: 36, xmax: -73, ymax: 41, spatialReference: { wkid: 4326 } }, symbol: { type: "simple-fill", color: "#061421", outline: null } }] });
-const nightSea = shore("COUNTY <> 'Calvert'", "#0A1E2E", "#0A1E2E", { title: "Night neighbors", visible: false });
-const nightLand = shore("COUNTY = 'Calvert'", "#0D2C42", "#2F7D98", { title: "Night Calvert", visible: false, effect: "drop-shadow(0px, 0px, 14px, #2F7D98)" });
-const nights = [night, nightSea, nightLand];
-nights.forEach((l, i) => map.add(l, i + 2));             // just above the daytime shapes, which stay in place underneath
-const pins = () => featureLayers.filter((l) => ![parcels, land, neighbors, nightSea, nightLand].includes(l)).toArray();
+const pins = () => featureLayers.filter((l) => l !== parcels).toArray();
 
 $("grow-open").onclick = async () => {
   if (growing) return;
